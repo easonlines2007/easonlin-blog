@@ -1,78 +1,8 @@
 {
   "username": "easonlines2007",
-  "updatedAt": "2026-11-09T06:42:34.958Z",
-  "total": 273,
+  "updatedAt": "2026-11-23T07:45:57.408Z",
+  "total": 281,
   "days": [
-    {
-      "date": "2025-11-09",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-10",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-11",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-12",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-13",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-14",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-15",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-16",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-17",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-18",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-19",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-20",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-21",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-22",
-      "level": 0,
-      "count": 0
-    },
     {
       "date": "2025-11-23",
       "level": 0,
@@ -1832,6 +1762,76 @@
       "date": "2026-11-09",
       "level": 0,
       "count": 0
+    },
+    {
+      "date": "2026-11-10",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-11",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-12",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-13",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-14",
+      "level": 1,
+      "count": 4
+    },
+    {
+      "date": "2026-11-15",
+      "level": 1,
+      "count": 1
+    },
+    {
+      "date": "2026-11-16",
+      "level": 1,
+      "count": 1
+    },
+    {
+      "date": "2026-11-17",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-18",
+      "level": 1,
+      "count": 2
+    },
+    {
+      "date": "2026-11-19",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-20",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-21",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-22",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-23",
+      "level": 0,
+      "count": 0
     }
   ],
   "repositories": [
@@ -1855,7 +1855,7 @@
       "name": "easonlin-blog",
       "description": "Eason Lin's personal notes and blog, built with Astro.",
       "url": "https://github.com/easonlines2007/easonlin-blog",
-      "language": "TypeScript",
+      "language": "JavaScript",
       "stars": 0,
       "fork": false
     }
@@ -1868,7 +1868,7 @@
     "company": "FIB，Universitat Politècnica de Catalunya",
     "location": "Barcelona，Spain",
     "publicRepos": 3,
-    "followers": 4,
-    "following": 5
+    "followers": 5,
+    "following": 8
   }
 }
