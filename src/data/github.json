@@ -1,43 +1,8 @@
 {
   "username": "easonlines2007",
-  "updatedAt": "2026-11-23T07:45:57.408Z",
-  "total": 281,
+  "updatedAt": "2026-11-30T08:32:55.415Z",
+  "total": 282,
   "days": [
-    {
-      "date": "2025-11-23",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-24",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-25",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-26",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-27",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-28",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-29",
-      "level": 0,
-      "count": 0
-    },
     {
       "date": "2025-11-30",
       "level": 0,
@@ -1832,6 +1797,41 @@
       "date": "2026-11-23",
       "level": 0,
       "count": 0
+    },
+    {
+      "date": "2026-11-24",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-25",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-26",
+      "level": 1,
+      "count": 1
+    },
+    {
+      "date": "2026-11-27",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-28",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-29",
+      "level": 0,
+      "count": 0
+    },
+    {
+      "date": "2026-11-30",
+      "level": 0,
+      "count": 0
     }
   ],
   "repositories": [
@@ -1868,7 +1868,7 @@
     "company": "FIB，Universitat Politècnica de Catalunya",
     "location": "Barcelona，Spain",
     "publicRepos": 3,
-    "followers": 5,
+    "followers": 6,
     "following": 8
   }
 }
