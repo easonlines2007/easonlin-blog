@@ -96,7 +96,7 @@ const pictureDescriptions: Record<
 
 <BaseLayout title={t(title)}>
   <div class="essay-journal">
-    <PageHeader {title} englishTitle={useTranslations('en')(title)} back="/blog" backLabel="文字" />
+    <PageHeader {title} englishTitle={useTranslations('en')(title)} back="/blog" backLabel="随笔" />
     <ol class="journal-contents" data-essay-masonry>
       {essays.map((essay) => {
         const { excerpt, image } = essayPresentation(essay)

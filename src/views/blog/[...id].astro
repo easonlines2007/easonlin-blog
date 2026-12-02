@@ -70,11 +70,11 @@ const { short } = essayPresentation(essay)
     <footer class="article-bottom" data-pagefind-ignore>
       {locale === 'en' && <a href={essayUrl(essay.id)}>Read Chinese original</a>}
       <a href={path('/blog')}>
-        <span class="lift-text">{t('全部文字')}</span>
+        <span class="lift-text">{t('全部随笔')}</span>
       </a>
     </footer>
     {(newer || older) && (
-      <nav class="module-navigation" aria-label={t('文字阅读导航')} data-pagefind-ignore>
+      <nav class="module-navigation" aria-label={t('随笔阅读导航')} data-pagefind-ignore>
         {newer && (
           <a class="entry-surface" href={path(essayUrl(newer.id))}>
             <span>{t('较新一篇')}</span>

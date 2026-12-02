@@ -81,7 +81,7 @@ const topics = getTopics(notes)
           <span class="section-index" aria-hidden="true">
             03
           </span>
-          <span class="lift-text">{t('文字')}</span>
+          <span class="lift-text">{t('随笔')}</span>
         </a>
       </h2>
       <div class="section-body">
@@ -102,11 +102,11 @@ const topics = getTopics(notes)
             </li>
           ))}
           {essays.slice(1, 3).map((essay) => (
-            <HomeRow label={t('文字')} title={essay.data.title} href={path(essayUrl(essay.id))} />
+            <HomeRow label={t('随笔')} title={essay.data.title} href={path(essayUrl(essay.id))} />
           ))}
         </ul>
         <a class="more-link" href={path('/blog')}>
-          <span class="lift-text">{t('全部文字')}</span>
+          <span class="lift-text">{t('全部随笔')}</span>
         </a>
       </div>
     </section>

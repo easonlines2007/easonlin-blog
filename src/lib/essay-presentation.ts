@@ -25,12 +25,16 @@ function plainText(node: TextNode): string {
   return node.value ?? node.children?.map(plainText).join('') ?? ''
 }
 
-function firstImage(node: TextNode): { src: string; alt: string } | undefined {
-  if (node.type === 'image' && node.url) return { src: node.url, alt: node.alt ?? '' }
-  for (const child of node.children ?? []) {
-    const image = firstImage(child)
-    if (image) return image
-  }
+type EssayImage = { src: string; alt: string }
+
+function collectImages(node: TextNode, images: EssayImage[]) {
+  if (node.type === 'image' && node.url) images.push({ src: node.url, alt: node.alt ?? '' })
+  for (const child of node.children ?? []) collectImages(child, images)
+}
+
+export function essayThumbnailId(src: string) {
+  const prefix = '/essays/'
+  if (src.startsWith(prefix)) return `previews/${src.slice(prefix.length).replace(/\.webp$/, '')}`
 }
 
 export function essayPresentation(entry: {
@@ -46,5 +50,7 @@ export function essayPresentation(entry: {
     .filter(Boolean)
   const excerpt = paragraphs[selections[entry.id] ?? 0] ?? paragraphs[0] ?? ''
   const short = paragraphs.length === 1 && excerpt.includes('\n')
-  return { excerpt, short, image: firstImage(tree) }
+  const images: EssayImage[] = []
+  collectImages(tree, images)
+  return { excerpt, short, images, image: images.at(0) }
 }
