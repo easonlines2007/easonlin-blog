@@ -1,149 +1,128 @@
 ---
-import { localeFromPath, localizePath, useTranslations } from '@/lib/i18n'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import PageHeader from '@/components/PageHeader.astro'
 import { getEssays } from '@/lib/essays'
-import { essayUrl, formatWritingDate } from '@/lib/essay-utils'
-import { essayPresentation } from '@/lib/essay-presentation'
-import { directoryExcerpt } from '@/lib/essay-excerpts'
-import '@/styles/essays.css'
+import { sectionTitles, sectionUrl, writingSections } from '@/lib/essay-sections'
+import { localeFromPath, localizePath, useTranslations } from '@/lib/i18n'
+
 const locale = localeFromPath(Astro.url.pathname)
 const t = useTranslations(locale)
-const path = (href: string) => localizePath(href, locale)
+const english = useTranslations('en')
 const essays = await getEssays(locale)
-const pictureDescriptions: Record<
-  string,
-  { zh: string; en: string; width: number; height: number; displayWidth: string }
-> = {
-  'future-loss': {
-    width: 1484,
-    height: 1060,
-    displayWidth: '94%',
-    zh: '木框中的人物素描',
-    en: 'A figurative drawing in a wooden frame'
-  },
-  nineteen: {
-    width: 2000,
-    height: 1333,
-    displayWidth: '100%',
-    zh: '夜色里燃烧的蜡烛',
-    en: 'A candle burning in the dark'
-  },
-  night: {
-    width: 2000,
-    height: 1172,
-    displayWidth: '92%',
-    zh: '深蓝背景前的小舟与人像',
-    en: 'A small boat and figure against a deep blue background'
-  },
-  'ordinary-person': {
-    width: 2000,
-    height: 1500,
-    displayWidth: '88%',
-    zh: '晴空下的巴塞罗那屋顶',
-    en: 'Barcelona rooftops under a clear sky'
-  },
-  'information-overload': {
-    width: 1500,
-    height: 2000,
-    displayWidth: '68%',
-    zh: '夜色中的建筑与雕像',
-    en: 'A building and statue at night'
-  },
-  fantasy: {
-    width: 4590,
-    height: 3442,
-    displayWidth: '100%',
-    zh: '《再见绘梨》的黑白漫画画面',
-    en: 'Black-and-white panels from Goodbye, Eri'
-  },
-  'no-regrets': {
-    width: 2000,
-    height: 1500,
-    displayWidth: '100%',
-    zh: '城市上空云层间的暮光',
-    en: 'Evening light breaking through clouds over the city'
-  },
-  'time-to-leave': {
-    width: 1500,
-    height: 2000,
-    displayWidth: '68%',
-    zh: '空下来的宿舍与阳台门',
-    en: 'An empty dormitory and its balcony door'
-  },
-  unfinished: {
-    width: 1895,
-    height: 1077,
-    displayWidth: '100%',
-    zh: '《黑神话：悟空》中的画面',
-    en: 'A scene from Black Myth: Wukong'
-  },
-  'ability-and-desire': {
-    width: 2000,
-    height: 1357,
-    displayWidth: '92%',
-    zh: '暮色中的校园操场',
-    en: 'A school playground at dusk'
-  }
-}
 ---
 
-<BaseLayout title={t('随笔')}>
-  <div class="essay-journal">
-    <PageHeader title={t('随笔')} englishTitle="Essays" />
-    <ol class="journal-contents" data-essay-masonry>
-      {essays.map((essay) => {
-        const { excerpt, image } = essayPresentation(essay)
-        const selectedExcerpt = directoryExcerpt(essay.id, locale)
-        return (
-          <li class="journal-entry" data-list-item>
-            <article class="journal-entry-inner">
-              <time datetime={essay.data.written}>
-                {formatWritingDate(essay.data.written, locale)}
-              </time>
-              <h2>
-                <a href={path(essayUrl(essay.id))} data-astro-prefetch>
-                  <span class="essay-transition-title" data-essay-title={path(essayUrl(essay.id))}>
-                    <span class="lift-text">{essay.data.title}</span>
-                  </span>
-                </a>
-              </h2>
-              <p class="journal-excerpt">
-                {selectedExcerpt
-                  ? selectedExcerpt.map((part) =>
-                      part.strong ? <strong>{part.text}</strong> : part.text
-                    )
-                  : excerpt}
-              </p>
-              {image && (
-                <figure
-                  class="journal-photo"
-                  style={`--journal-photo-width: ${pictureDescriptions[essay.id]?.displayWidth ?? '100%'}`}
-                >
-                  <img
-                    src={
-                      image.src.startsWith('/essays/')
-                        ? `/essay-covers/${essay.id}.webp`
-                        : image.src
-                    }
-                    width={pictureDescriptions[essay.id]?.width}
-                    height={pictureDescriptions[essay.id]?.height}
-                    alt={pictureDescriptions[essay.id]?.[locale] ?? image.alt}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </figure>
-              )}
-            </article>
-          </li>
-        )
-      })}
-    </ol>
-    {!essays.length && <p class="empty-state">{t('暂时还没有随笔。')}</p>}
-  </div>
+<BaseLayout title={t('文字')}>
+  <PageHeader title="文字" englishTitle={english('文字')} />
+  <nav class="writing-sections" aria-label={t('文字')}>
+    {writingSections.map((section) => {
+      const title = sectionTitles[section]
+      const count = essays.filter((essay) => essay.data.section === section).length
+      return (
+        <a
+          class="section-link"
+          href={localizePath(sectionUrl(section), locale)}
+          data-astro-prefetch
+        >
+          <h2 class="section-name" lang="zh-CN">
+            <span class="writing-title-shadow" aria-hidden="true">
+              {title}
+            </span>
+            <span class="writing-title-text">{title}</span>
+          </h2>
+          <span class="section-meta">
+            <i lang="en">{english(title)}</i>
+            <span aria-hidden="true"> · </span>
+            {locale === 'zh' ? `${count} 篇` : `${count} ${count === 1 ? 'piece' : 'pieces'}`}
+          </span>
+        </a>
+      )
+    })}
+  </nav>
 </BaseLayout>
 
-<script>
-  import { setupEssayMasonry } from '../scripts/essay-masonry'
-  setupEssayMasonry()
-</script>
+<style>
+  .writing-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: clamp(2.5rem, 7vh, 5rem);
+    font-family: var(--font-editorial);
+  }
+  .section-link {
+    --title-drift: -10px;
+    display: flex;
+    min-height: clamp(20rem, 45svh, 29rem);
+    padding: 1rem 0.5rem;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+  .section-link + .section-link {
+    --title-drift: 10px;
+    border-inline-start: 1px solid var(--line);
+  }
+  .section-name {
+    display: grid;
+    margin: 0;
+    color: var(--resting-ink, var(--text));
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    white-space: nowrap;
+    font-size: clamp(3.875rem, 6.6vw, 5.75rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    /* Balance the trailing space from vertical letter spacing. */
+    padding-inline-start: 0.12em;
+  }
+  .section-name > span {
+    grid-area: 1 / 1;
+    scale: 0.66 1.15;
+  }
+  .writing-title-text {
+    translate: calc(var(--title-drift) * var(--title-lifted, 0))
+      calc(-13px * var(--title-lifted, 0));
+    transition: translate 260ms cubic-bezier(0.2, 0.65, 0.3, 1);
+  }
+  .writing-title-shadow {
+    color: var(--accent);
+    opacity: var(--shadow-opacity, 0);
+    filter: blur(0.5px);
+    transition: opacity 200ms ease;
+    user-select: none;
+  }
+  .section-meta {
+    color: var(--secondary);
+    font-size: 0.875rem;
+    word-spacing: 0.13em;
+  }
+  .section-link:is(:focus-visible, :active) {
+    --title-lifted: 1;
+    --shadow-opacity: 0.24;
+  }
+  @media (hover: hover) {
+    .section-link:hover {
+      --title-lifted: 1;
+      --shadow-opacity: 0.24;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .writing-title-text {
+      translate: none;
+      transition: none;
+    }
+    .writing-title-shadow {
+      opacity: 0;
+      transition: none;
+    }
+    .section-link:is(:focus-visible, :active) {
+      --resting-ink: var(--accent);
+    }
+    @media (hover: hover) {
+      .section-link:hover {
+        --resting-ink: var(--accent);
+      }
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 title: "“是不是缺少了一小撮幻想元素呢？”"
+section: essays
 written: '2025-10'
 ---
 

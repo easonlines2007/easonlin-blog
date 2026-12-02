@@ -1,5 +1,6 @@
 ---
 title: "稳好力与欲的天平"
+section: essays
 written: '2024-02'
 ---
 

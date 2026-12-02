@@ -1,5 +1,6 @@
 ---
 title: "为将来的失去而遗憾"
+section: essays
 written: '2026-10-11'
 ---
 

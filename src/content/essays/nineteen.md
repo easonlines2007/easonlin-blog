@@ -1,5 +1,6 @@
 ---
 title: "/ 19 /"
+section: essays
 written: '2026-05-04'
 ---
 

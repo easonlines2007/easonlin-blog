@@ -1,5 +1,6 @@
 ---
 title: "“无悔的选择”"
+section: essays
 written: '2025-08'
 ---
 

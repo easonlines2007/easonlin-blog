@@ -27,7 +27,7 @@ const path = (href: string) => localizePath(href, locale)
       </a>
       {t('浏览笔记，也可以阅读')}
       <a href={path('/blog')}>
-        <span class="lift-text">{t('随笔')}</span>
+        <span class="lift-text">{t('文字')}</span>
       </a>
       。
     </p>
@@ -75,20 +75,20 @@ const path = (href: string) => localizePath(href, locale)
         translations:
           locale === 'en'
             ? {
-                placeholder: 'Search notes and essays…',
+                placeholder: 'Search notes and writings…',
                 zero_results: 'No results for “[SEARCH_TERM]”',
                 clear_search: 'Clear',
-                search_label: 'Search notes and essays',
+                search_label: 'Search notes and writings',
                 searching: 'Searching…',
                 one_result: '[COUNT] article found',
                 many_results: '[COUNT] articles found',
                 load_more: 'Load more'
               }
             : {
-                placeholder: '搜索笔记与随笔…',
+                placeholder: '搜索笔记与文字…',
                 zero_results: '没有找到 “[SEARCH_TERM]” 的相关文章',
                 clear_search: '清除',
-                search_label: '搜索笔记与随笔',
+                search_label: '搜索笔记与文字',
                 searching: '正在搜索…',
                 one_result: '找到 [COUNT] 篇文章',
                 many_results: '找到 [COUNT] 篇文章',

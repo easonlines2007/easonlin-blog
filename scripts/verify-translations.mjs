@@ -57,7 +57,12 @@ for (const [file, { html }] of pages) {
   if (html.includes('data-pagefind-body')) articlePages++
   const readable = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '')
   if (!html.includes('data-pagefind-body')) {
-    const text = readable.replace(/<[^>]*>/g, '')
+    // The Writings index uses its Chinese section names in both languages.
+    const interfaceHtml =
+      file === 'en/blog/index.html'
+        ? readable.replace(/<h2\b[^>]*\slang="zh-CN"[^>]*>[\s\S]*?<\/h2>/g, '')
+        : readable
+    const text = interfaceHtml.replace(/<[^>]*>/g, '')
     if (text.match(/[\p{Script=Han}]+/gu)?.some((word) => word !== '中'))
       failures.push(`Untranslated interface text: ${file}`)
   }

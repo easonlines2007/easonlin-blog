@@ -1,5 +1,6 @@
 ---
 title: "信息过载"
+section: essays
 written: '2026-07-04'
 ---
 

@@ -1,5 +1,6 @@
 ---
 title: "俗人"
+section: fragments
 written: '2026-10-09'
 ---
 
