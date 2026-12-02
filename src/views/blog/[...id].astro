@@ -29,6 +29,7 @@ const { short } = essayPresentation(essay)
 <BaseLayout
   {title}
   {description}
+  hideMarginArt={essay.data.section === 'fragments'}
   alternatePath={
     locale === 'en'
       ? essayUrl(essay.id)

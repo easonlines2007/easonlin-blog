@@ -16,6 +16,7 @@ interface Props {
   readingBack?: string
   noindex?: boolean
   alternatePath?: string | null
+  hideMarginArt?: boolean
 }
 const {
   title,
@@ -105,7 +106,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
     <PageTransitions />
   </head>
   <body class:list={['newspaper-page', home && 'home-page', reading && 'reading-page']}>
-    <NewspaperMargins />
+    {!Astro.props.hideMarginArt && <NewspaperMargins />}
     <a class="skip-link" href="#main">
       {t('跳转到正文')}
     </a>
