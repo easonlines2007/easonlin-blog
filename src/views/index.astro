@@ -45,9 +45,6 @@ const topics = getTopics(notes)
         <ul class="home-row-list">
           <HomeRow title={t('“史努比的红狗屋”')} href={path('/about')} />
         </ul>
-        <a class="more-link" href={path('/about')}>
-          <span class="lift-text">{t('更多关于这里')}</span>
-        </a>
       </div>
     </section>
     <section class="home-section entry-surface" data-intro-reveal>
@@ -70,9 +67,6 @@ const topics = getTopics(notes)
             />
           ))}
         </ul>
-        <a class="more-link" href={path('/notes')}>
-          <span class="lift-text">{t('全部笔记')}</span>
-        </a>
       </div>
     </section>
     <section class="home-section entry-surface" data-intro-reveal>
@@ -105,9 +99,6 @@ const topics = getTopics(notes)
             <HomeRow label={t('随笔')} title={essay.data.title} href={path(essayUrl(essay.id))} />
           ))}
         </ul>
-        <a class="more-link" href={path('/blog')}>
-          <span class="lift-text">{t('全部随笔')}</span>
-        </a>
       </div>
     </section>
     <section class="home-section entry-surface" data-intro-reveal>
@@ -128,9 +119,6 @@ const topics = getTopics(notes)
               <HomeRow label="GitHub" title={project.name} href={project.url} external />
             ))}
         </ul>
-        <a class="more-link" href={path('/projects')}>
-          <span class="lift-text">{t('全部项目与 GitHub 动态')}</span>
-        </a>
       </div>
     </section>
   </div>
