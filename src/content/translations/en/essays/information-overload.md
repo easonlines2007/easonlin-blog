@@ -2,7 +2,7 @@
 kind: essays
 source: information-overload
 title: Information Overload
-sourceHash: b01fb17eca481c18ff5e64ca1096bab9ecd44bf55e5ddf69e6760b6bef5cf599
+sourceHash: 71d2a87b6f1f0b24347410c037b00e9f7a7be213015cd1984385708c6bd24fee
 publish: true
 translationMethod: ai-assisted
 ---

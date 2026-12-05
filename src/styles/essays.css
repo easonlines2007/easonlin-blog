@@ -214,3 +214,11 @@
     font-size: 16px;
   }
 }
+
+@media (max-width: 600px), (hover: none) and (pointer: coarse) {
+  :is(.writing-index, .essay-journal) .page-heading .typewriter-key,
+  :is(.writing-index, .essay-journal) .page-heading .typewriter-key::after,
+  .literary-article .enter {
+    animation: none;
+  }
+}

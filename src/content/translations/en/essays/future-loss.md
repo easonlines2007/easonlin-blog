@@ -2,7 +2,7 @@
 kind: essays
 source: future-loss
 title: Regretting What I Have Yet to Lose
-sourceHash: 29ccb3dc287b9a2e4db63451f3db4e238b46ff0e3cb596b90aab58798b53ab5b
+sourceHash: f7b49d60195b5da1fb374571029581255a24d3ebaca68125c317f4aa9b860d53
 publish: true
 translationMethod: ai-assisted
 ---

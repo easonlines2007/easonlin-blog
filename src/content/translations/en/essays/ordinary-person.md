@@ -2,7 +2,7 @@
 kind: essays
 source: ordinary-person
 title: An Ordinary Person
-sourceHash: 2e7491cf8ff68777baa3720b5e5026b1fc578b8c62ae19f94c608bcd76d259ea
+sourceHash: 2a448a79420f593121a371bb5998b624f1bc15a12e3e117bbddae9fc18fdbd61
 publish: true
 translationMethod: ai-assisted
 ---

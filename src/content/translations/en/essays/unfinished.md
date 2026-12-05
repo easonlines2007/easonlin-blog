@@ -2,7 +2,7 @@
 kind: essays
 source: unfinished
 title: Unfinished
-sourceHash: 745b2f70e0c32aa620dc54d69f0570c9bd78b46ff4ddba8dfee7c8d6257b088e
+sourceHash: 450942dd1989c891009cc8445593711414c7530918729e735e0397406da65093
 publish: true
 translationMethod: ai-assisted
 ---

@@ -2,7 +2,7 @@
 kind: essays
 source: time-to-leave
 title: Time to Leave?
-sourceHash: 4482770edafae15287fe03521da3b273118d78f8b485dff2a6e3da63faf85cc4
+sourceHash: bbfc20a45077d769208c4894274cc80ad53f97d4abb270e061b4269ea4efd0cf
 publish: true
 translationMethod: ai-assisted
 ---

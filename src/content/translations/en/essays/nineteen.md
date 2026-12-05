@@ -2,7 +2,7 @@
 kind: essays
 source: nineteen
 title: / 19 /
-sourceHash: 7e1a7e93d6781b7bce3ee0ea0715ee5f5129344c9b3d52de4b127c39adff2133
+sourceHash: a1ec16f0cac13545287fc8b0c60c1998523f91eefa3aa4d1a8f43c86a3d357f0
 publish: true
 translationMethod: ai-assisted
 ---

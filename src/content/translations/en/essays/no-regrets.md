@@ -2,7 +2,7 @@
 kind: essays
 source: no-regrets
 title: “A Choice Without Regret”
-sourceHash: bb527ed28f52c3db8ecb278208838522c920a64dc9cc198b2230dd8d67b2d5f9
+sourceHash: 86e21af4322a8b77265f0beed45eb9e683ca6a81918af88d0415db8793a46a6f
 publish: true
 translationMethod: ai-assisted
 ---

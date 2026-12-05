@@ -19,6 +19,9 @@ import '../styles/page-transitions.css'
   ;(() => {
     const root = document.documentElement
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const compact = matchMedia('(max-width: 600px), (hover: none) and (pointer: coarse)')
+    const pathname = (url) => new URL(url, location.href).pathname.replace(/\/$/, '')
+    const isWritingPath = (path) => /^\/(?:en\/)?blog(?:\/|$)/.test(path)
     let activeTransition
     let sharedTitle
 
@@ -28,6 +31,7 @@ import '../styles/page-transitions.css'
       delete root.dataset.newspaperTransition
       delete root.dataset.newspaperView
       delete root.dataset.essayTitleOptimized
+      delete root.dataset.compactWritingTransition
       root.style.removeProperty('--newspaper-clip-outgoing')
       root.style.removeProperty('--newspaper-clip-incoming')
       root.style.removeProperty('--essay-title-width')
@@ -67,11 +71,8 @@ import '../styles/page-transitions.css'
       root.dataset.essayTitleOptimized = ''
     }
 
-    function prepareEssayTitle(activation, view) {
-      const otherUrl = view === 'outgoing' ? activation?.entry?.url : activation?.from?.url
-      if (!otherUrl) return
-      const pathname = (url) => new URL(url, location.href).pathname.replace(/\/$/, '')
-      const otherPath = pathname(otherUrl)
+    function prepareEssayTitle(otherPath) {
+      if (!otherPath) return
       // Match by the article's canonical path, never by list order or title text.
       // Only the selected pair gets a snapshot; all other titles stay in main.
       const title = [...document.querySelectorAll('#main [data-essay-title]')].find((element) =>
@@ -109,7 +110,13 @@ import '../styles/page-transitions.css'
         activation?.navigationType === 'traverse' && activation.entry.index < activation.from?.index
       root.dataset.newspaperTransition = backwards ? 'back' : 'forward'
       root.dataset.newspaperView = view
-      prepareEssayTitle(activation, view)
+      const otherUrl = view === 'outgoing' ? activation?.entry?.url : activation?.from?.url
+      const otherPath = otherUrl ? pathname(otherUrl) : ''
+      if (compact.matches && (isWritingPath(location.pathname) || isWritingPath(otherPath))) {
+        root.dataset.compactWritingTransition = ''
+      } else {
+        prepareEssayTitle(otherPath)
+      }
       if (view === 'incoming') {
         transition.ready
           .then(() => {
@@ -131,7 +138,7 @@ import '../styles/page-transitions.css'
             clips.forEach(([side, clip]) =>
               root.style.setProperty(`--newspaper-clip-${side}`, `${clip}px`)
             )
-            optimizeTitleSnapshot()
+            if (sharedTitle) optimizeTitleSnapshot()
           })
           .catch(() => {})
       }

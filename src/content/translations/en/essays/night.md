@@ -2,7 +2,7 @@
 kind: essays
 source: night
 title: Night
-sourceHash: 7ba2297bed2c1a9bb8b590385148f00fd178c08ce82f6f4ed9bb082fa4bde719
+sourceHash: 1bd6a1a50a8b9227d93a55e6d7bd586b87ee0aa7b2cf6c146153d6d58230ce28
 publish: true
 translationMethod: ai-assisted
 ---

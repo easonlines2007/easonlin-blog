@@ -2,7 +2,7 @@
 kind: essays
 source: fantasy
 title: “Could It Use a Little Touch of Fantasy?”
-sourceHash: c89c949170c48d44f10d669b3ba22fe5942b38357ece8f9b8ce8a69964c55e35
+sourceHash: db818ecd509be573ecba83891873b97bd7637e0fe7679169f483c7a2c6bf51c5
 publish: true
 translationMethod: ai-assisted
 ---
