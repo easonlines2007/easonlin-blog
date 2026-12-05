@@ -20,7 +20,7 @@
 .journal-entry {
   break-inside: avoid-column;
   padding: 32px 0 34px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px dashed hsl(var(--foreground) / 0.3);
 }
 .journal-entry-inner {
   min-width: 0;

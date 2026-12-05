@@ -66,8 +66,27 @@ const active = (href: string) => pathname === href || pathname.startsWith(`${hre
     <LanguageSwitch href={alternatePath} />
     <ThemePicker />
     <details class="mobile-menu header-disclosure">
-      <summary class="icon-button" aria-label={t('打开导航菜单')}>
-        <Icon name="menu" />
+      <summary
+        class="icon-button"
+        aria-label={t('打开导航菜单')}
+        data-label-open={t('打开导航菜单')}
+        data-label-close={t('关闭导航菜单')}
+      >
+        <svg
+          class="mobile-menu-icon"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path class="menu-line-top" d="M4 6h16" />
+          <path class="menu-line-middle" d="M4 12h16" />
+          <path class="menu-line-bottom" d="M4 18h16" />
+        </svg>
       </summary>
       <nav aria-label={t('手机导航')}>
         {theme.header.menu.map((item) => (
@@ -81,10 +100,19 @@ const active = (href: string) => pathname === href || pathname.startsWith(`${hre
 </header>
 <div class="header-backdrop" aria-hidden="true"></div>
 <script>
+  import { normalizeTheme } from '../lib/theme'
+  import { animateThemeParts, captureThemeParts } from '../scripts/theme-glyph-motion'
+
   const header = document.querySelector<HTMLElement>('.site-header')!
   const disclosures = [...header.querySelectorAll<HTMLDetailsElement>('.header-disclosure')]
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-  const motions = new Map<HTMLDetailsElement, { expanded: boolean; animations: Animation[] }>()
+  type DisclosureMotion = {
+    expanded: boolean
+    panel: HTMLElement
+    animations: Animation[]
+    finished: Promise<void>
+  }
+  const motions = new Map<HTMLDetailsElement, DisclosureMotion>()
   const hiddenPanel: Keyframe = {
     opacity: '0',
     transform: 'translateY(-6px) scale(0.98)',
@@ -96,17 +124,168 @@ const active = (href: string) => pathname === href || pathname.startsWith(`${hre
     const motion = motions.get(item)
     motions.delete(item)
     item.open = expanded
-    item.querySelector('nav')!.inert = false
-    motion?.animations.forEach((animation) => animation.cancel())
+    item.removeAttribute('data-disclosure-closing')
+    item.removeAttribute('data-theme-flight')
+    if (motion) {
+      motion.panel.inert = false
+      motion.animations.forEach((animation) => animation.cancel())
+    }
+  }
+
+  function trackDisclosure(
+    item: HTMLDetailsElement,
+    panel: HTMLElement,
+    expanded: boolean,
+    animations: Animation[]
+  ) {
+    item.toggleAttribute('data-disclosure-closing', !expanded)
+    panel.inert = !expanded
+    const finished = Promise.allSettled(animations.map((animation) => animation.finished)).then(
+      () => {
+        if (motions.get(item) === motion) finishDisclosure(item, expanded)
+      }
+    )
+    const motion = { expanded, panel, animations, finished }
+    motions.set(item, motion)
+    return finished
+  }
+
+  function animateThemeDisclosure(
+    item: HTMLDetailsElement,
+    panel: HTMLElement,
+    expanded: boolean,
+    previous?: DisclosureMotion
+  ) {
+    if (reducedMotion.matches || typeof panel.animate !== 'function') {
+      finishDisclosure(item, expanded)
+      return
+    }
+
+    const trigger = item.querySelector('summary')!
+    const glyphs = trigger.querySelector<HTMLElement>('[data-theme-glyphs]')!
+    const options = panel.querySelector<HTMLElement>('[data-theme-options]')!
+    const rows = [...options.querySelectorAll<HTMLButtonElement>('[data-theme-choice]')]
+    const choice = normalizeTheme(document.documentElement.dataset.themePreference ?? null)
+    const activeGlyph = glyphs.querySelector<HTMLElement>(`[data-theme-glyph="${choice}"]`)!
+    const rowIcon = options.querySelector<HTMLElement>(
+      `[data-theme-choice="${choice}"] [data-theme-row-icon]`
+    )!
+    if (!expanded && panel.contains(document.activeElement)) trigger.focus({ preventScroll: true })
+
+    const wasOpen = item.open
+    const triggerHeight = trigger.offsetHeight
+    const buttonFrame = {
+      width: `${trigger.offsetWidth}px`,
+      height: `${triggerHeight}px`,
+      boxShadow: 'none'
+    }
+    const panelFrame = () => {
+      const { width, height, boxShadow } = getComputedStyle(panel)
+      return { width, height, boxShadow }
+    }
+    const from = wasOpen ? panelFrame() : buttonFrame
+    const hiddenRow = { opacity: '0', transform: 'translateX(7px)' }
+    const shownRow = { opacity: '1', transform: 'none' }
+    const rowFrames = rows.map((row) => {
+      if (!wasOpen) return hiddenRow
+      const { opacity, transform } = getComputedStyle(row)
+      return { opacity, transform }
+    })
+    const activeParts = captureThemeParts(activeGlyph)
+    const rowParts = rows.map(captureThemeParts)
+    // On a reversal keep the position and color currently visible on screen.
+    const glyphStyle = getComputedStyle(glyphs)
+    const liveGlyph =
+      previous && item.dataset.themeFlight === choice
+        ? { transform: glyphStyle.transform, color: glyphStyle.color }
+        : undefined
+    const selectedRow =
+      wasOpen && !expanded && !liveGlyph
+        ? {
+            bounds: rowIcon.getBoundingClientRect(),
+            color: getComputedStyle(rowIcon).color,
+            parts: captureThemeParts(rowIcon)
+          }
+        : undefined
+
+    previous?.animations.forEach((animation) => animation.cancel())
+    item.dataset.themeFlight = choice
+    item.open = true
+    const fullFrame = panelFrame()
+    const to = expanded ? fullFrame : buttonFrame
+    const heightRange = Math.max(1, Number.parseFloat(fullFrame.height) - triggerHeight)
+    const distance = Math.abs(Number.parseFloat(to.height) - Number.parseFloat(from.height))
+    const duration = (expanded ? 340 : 285) * Math.max(0.25, distance / heightRange)
+    const easing = expanded ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'cubic-bezier(0.35, 0, 0.25, 1)'
+
+    const buttonBounds = glyphs.getBoundingClientRect()
+    const glyphAt = (bounds: DOMRect, color: string) => {
+      const x = bounds.left - buttonBounds.left + (bounds.width - buttonBounds.width) / 2
+      const y = bounds.top - buttonBounds.top + (bounds.height - buttonBounds.height) / 2
+      return { transform: `translate(${x}px, ${y}px) scale(1)`, color }
+    }
+    const buttonGlyph = {
+      transform: 'translate(0px, 0px) scale(1)',
+      color: getComputedStyle(glyphs).color
+    }
+    const rowGlyph = glyphAt(rowIcon.getBoundingClientRect(), getComputedStyle(rowIcon).color)
+    const fromGlyph =
+      liveGlyph ?? (selectedRow ? glyphAt(selectedRow.bounds, selectedRow.color) : buttonGlyph)
+
+    return trackDisclosure(item, panel, expanded, [
+      panel.animate([from, to], {
+        duration,
+        easing,
+        fill: 'both'
+      }),
+      ...rows.flatMap((row, index) => {
+        const delay = expanded && !previous ? duration * (0.24 + index * 0.085) : 0
+        const reveal = row.animate([rowFrames[index], expanded ? shownRow : hiddenRow], {
+          duration: duration * (expanded ? 0.54 : 0.53),
+          delay,
+          easing: 'cubic-bezier(0.24, 0.18, 0.26, 1)',
+          fill: 'both'
+        })
+        if (row.dataset.themeChoice === choice) return [reveal]
+        const parts = animateThemeParts(
+          rowParts[index],
+          expanded && !wasOpen ? 'appear' : 'settle',
+          duration * (expanded ? 0.65 : 0.53),
+          delay
+        )
+        return [reveal, ...parts]
+      }),
+      ...animateThemeParts(
+        activeParts,
+        expanded && !wasOpen ? 'travel' : 'settle',
+        duration * (expanded ? 0.98 : 0.58),
+        0,
+        selectedRow?.parts
+      ),
+      glyphs.animate([fromGlyph, expanded ? rowGlyph : buttonGlyph], {
+        duration,
+        easing,
+        fill: 'both'
+      })
+    ])
   }
 
   function setDisclosure(item: HTMLDetailsElement, expanded: boolean) {
     const previous = motions.get(item)
-    if ((previous?.expanded ?? item.open) === expanded) return
+    if ((previous?.expanded ?? item.open) === expanded) return previous?.finished
+    const themePanel = item.querySelector<HTMLElement>('[data-theme-panel]')
+    if (themePanel) return animateThemeDisclosure(item, themePanel, expanded, previous)
+
     const nav = item.matches('.mobile-menu') ? item.querySelector('nav') : null
-    if (!nav || reducedMotion.matches) {
-      if (nav) finishDisclosure(item, expanded)
-      else item.open = expanded
+    if (!nav) {
+      item.open = expanded
+      return
+    }
+    const summary = item.querySelector('summary')!
+    const label = expanded ? summary.dataset.labelClose : summary.dataset.labelOpen
+    if (label) summary.setAttribute('aria-label', label)
+    if (reducedMotion.matches || typeof nav.animate !== 'function') {
+      finishDisclosure(item, expanded)
       return
     }
 
@@ -133,12 +312,13 @@ const active = (href: string) => pathname === href || pathname.startsWith(`${hre
       }
     })
     previous?.animations.forEach((animation) => animation.cancel())
-    nav.inert = !expanded
     const distance = Math.abs(Number(expanded) - Number(frames[0].from.opacity))
     const duration = (expanded ? 340 : 280) * (previous ? Math.max(0.35, distance) : 1)
-    const motion = {
+    return trackDisclosure(
+      item,
+      nav,
       expanded,
-      animations: elements.map((element, index) =>
+      elements.map((element, index) =>
         element.animate([frames[index].from, frames[index].to], {
           duration: index === 0 ? duration : duration * 0.65,
           delay:
@@ -151,11 +331,7 @@ const active = (href: string) => pathname === href || pathname.startsWith(`${hre
           fill: 'both'
         })
       )
-    }
-    motions.set(item, motion)
-    Promise.allSettled(motion.animations.map((animation) => animation.finished)).then(() => {
-      if (motions.get(item) === motion) finishDisclosure(item, expanded)
-    })
+    )
   }
 
   reducedMotion.addEventListener('change', () => {
@@ -165,8 +341,16 @@ const active = (href: string) => pathname === href || pathname.startsWith(`${hre
   disclosures.forEach((item) => {
     item.querySelector('summary')?.addEventListener('click', (event) => {
       event.preventDefault()
+      if (item.hasAttribute('data-theme-selecting')) return
       setDisclosure(item, !(motions.get(item)?.expanded ?? item.open))
     })
+  })
+  header.addEventListener('theme-menu-close', (event) => {
+    const item = event.target
+    if (!(item instanceof HTMLDetailsElement) || !item.matches('[data-theme-picker]')) return
+    event.preventDefault()
+    const complete = (event as CustomEvent<() => void>).detail
+    void Promise.resolve(setDisclosure(item, false)).then(complete)
   })
   let previousY = window.scrollY
   let scheduled = false
@@ -222,3 +406,22 @@ const active = (href: string) => pathname === href || pathname.startsWith(`${hre
   })
   updateHeader()
 </script>
+
+<style>
+  .mobile-menu-icon path {
+    transform-origin: 12px 12px;
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 160ms ease;
+  }
+  .mobile-menu[open]:not([data-disclosure-closing]) .menu-line-top {
+    transform: rotate(45deg) translateY(6px);
+  }
+  .mobile-menu[open]:not([data-disclosure-closing]) .menu-line-middle {
+    transform: scaleX(0.35);
+    opacity: 0;
+  }
+  .mobile-menu[open]:not([data-disclosure-closing]) .menu-line-bottom {
+    transform: rotate(-45deg) translateY(-6px);
+  }
+</style>

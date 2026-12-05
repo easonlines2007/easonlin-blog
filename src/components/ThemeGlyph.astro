@@ -1,0 +1,52 @@
+---
+interface Props {
+  icon: 'sun' | 'moon' | 'monitor'
+}
+
+const { icon } = Astro.props
+---
+
+<svg
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.7"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {icon === 'sun' && (
+    <>
+      <circle cx="12" cy="12" r="4" data-theme-part="sun-disc" />
+      <path
+        d="M12 3v1m0 16v1M3 12h1m16 0h1M5.6 5.6l.7.7m11.4 11.4.7.7M5.6 18.4l.7-.7M17.7 6.3l.7-.7"
+        data-theme-part="sun-rays"
+      />
+    </>
+  )}
+  {icon === 'moon' && (
+    <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" data-theme-part="crescent" />
+  )}
+  {icon === 'monitor' && (
+    <>
+      <path d="M3 3h18v14H3z" data-theme-part="screen" />
+      <path d="M8 21h8m-4-4v4" data-theme-part="stand" />
+    </>
+  )}
+</svg>
+
+<style>
+  [data-theme-part] {
+    transform-box: view-box;
+    transform-origin: center;
+    vector-effect: non-scaling-stroke;
+  }
+  [data-theme-part='screen'] {
+    transform-origin: 12px 10px;
+  }
+  [data-theme-part='stand'] {
+    transform-origin: 12px 21px;
+  }
+</style>

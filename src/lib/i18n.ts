@@ -42,6 +42,7 @@ const english: Record<string, string> = {
   主导航: 'Main navigation',
   手机导航: 'Mobile navigation',
   打开导航菜单: 'Open navigation',
+  关闭导航菜单: 'Close navigation',
   主题设置: 'Theme settings',
   主题模式: 'Color theme',
   浅色: 'Light',

@@ -1,6 +1,6 @@
 ---
 import { localeFromPath, useTranslations } from '@/lib/i18n'
-import Icon from './Icon.astro'
+import ThemeGlyph from './ThemeGlyph.astro'
 
 const t = useTranslations(localeFromPath(Astro.url.pathname))
 const themes = [
@@ -10,41 +10,35 @@ const themes = [
 ] as const
 ---
 
-<details class="header-disclosure" data-theme-picker>
+<details class="theme-picker header-disclosure" data-theme-picker>
   <summary class="theme-toggle icon-button" aria-label={t('主题设置')} title={t('主题设置')}>
-    <svg class="theme-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-      <mask id="theme-moon-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-        <rect width="24" height="24" fill="white" />
-        <circle class="theme-cutout" cx="20" cy="4" r="6" fill="black" />
-      </mask>
-      <g mask="url(#theme-moon-cutout)">
-        <circle class="theme-disc" cx="12" cy="12" r="7" fill="currentColor" />
-      </g>
-      <path
-        class="theme-rays"
-        d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.7"
-        stroke-linecap="round"
-      />
-    </svg>
-  </summary>
-  <div class="theme-options" role="group" aria-label={t('主题模式')}>
-    {themes.map(({ value, label, icon }) => (
-      <button
-        class="theme-option"
-        type="button"
-        data-theme-choice={value}
-        aria-pressed={value === 'light' ? 'true' : 'false'}
-      >
-        <Icon name={icon} />
-        {t(label)}
-        <span class="theme-check" aria-hidden="true">
-          ✓
+    <span class="theme-glyphs" data-theme-glyphs aria-hidden="true">
+      {themes.map(({ value, icon }) => (
+        <span class="theme-glyph" data-theme-glyph={value}>
+          <ThemeGlyph {icon} />
         </span>
-      </button>
-    ))}
+      ))}
+    </span>
+  </summary>
+  <div class="theme-panel" data-theme-panel>
+    <div class="theme-options" data-theme-options role="group" aria-label={t('主题模式')}>
+      {themes.map(({ value, label, icon }) => (
+        <button
+          class="theme-option"
+          type="button"
+          data-theme-choice={value}
+          aria-pressed={value === 'light' ? 'true' : 'false'}
+        >
+          <span class="theme-row-icon" data-theme-row-icon aria-hidden="true">
+            <ThemeGlyph {icon} />
+          </span>
+          {t(label)}
+          <span class="theme-check" aria-hidden="true">
+            ✓
+          </span>
+        </button>
+      ))}
+    </div>
   </div>
 </details>
 
@@ -60,17 +54,21 @@ const themes = [
   let preference = normalizeTheme(root.dataset.themePreference ?? null)
   let changing = false
 
+  function updateSelection() {
+    root.dataset.themePreference = preference
+    options.forEach((option) =>
+      option.setAttribute('aria-pressed', String(option.dataset.themeChoice === preference))
+    )
+  }
+
   function apply() {
     const color = resolveTheme(preference, systemTheme.matches)
     root.classList.toggle('dark', color === 'dark')
-    root.dataset.themePreference = preference
     root.style.colorScheme = color
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', color === 'dark' ? '#262522' : '#f9f9f5')
-    options.forEach((option) =>
-      option.setAttribute('aria-pressed', String(option.dataset.themeChoice === preference))
-    )
+    updateSelection()
   }
 
   function syncTheme() {
@@ -82,26 +80,44 @@ const themes = [
     apply()
   }
 
+  function closePicker() {
+    trigger.focus({ preventScroll: true })
+    if (!picker.open) return
+    return new Promise<void>((complete) => {
+      const event = new CustomEvent('theme-menu-close', {
+        bubbles: true,
+        cancelable: true,
+        detail: complete
+      })
+      if (picker.dispatchEvent(event)) {
+        picker.open = false
+        complete()
+      }
+    })
+  }
+
   async function changeTheme(next: ThemePreference) {
     if (changing) return
-    picker.open = false
-    trigger.focus({ preventScroll: true })
-    if (preference === next) return
-
-    const changesColor = resolveTheme(next, systemTheme.matches) !== root.style.colorScheme
-    preference = next
-    try {
-      localStorage.setItem(storageKey, preference)
-    } catch {
-      /* Keep the choice for this page when storage is unavailable. */
-    }
-    if (!changesColor || reducedMotion.matches) {
-      apply()
-      return
-    }
 
     changing = true
+    picker.setAttribute('data-theme-selecting', '')
     try {
+      if (preference !== next) {
+        preference = next
+        updateSelection()
+        try {
+          localStorage.setItem(storageKey, preference)
+        } catch {
+          /* Keep the choice for this page when storage is unavailable. */
+        }
+      }
+      // The selected row supplies the icon that returns to the button before the page changes color.
+      await closePicker()
+      const color = resolveTheme(preference, systemTheme.matches)
+      if (color === root.style.colorScheme || reducedMotion.matches) {
+        apply()
+        return
+      }
       if (!document.startViewTransition) {
         root.dataset.themeFade = ''
         apply()
@@ -130,6 +146,7 @@ const themes = [
       root.style.removeProperty('--theme-reveal-x')
       root.style.removeProperty('--theme-reveal-y')
       root.style.removeProperty('--theme-reveal-radius')
+      picker.removeAttribute('data-theme-selecting')
       changing = false
     }
   }
@@ -154,16 +171,40 @@ const themes = [
 </script>
 
 <style>
-  .theme-options {
+  .theme-picker[open] {
+    z-index: 1;
+  }
+  .theme-toggle {
+    position: relative;
+    z-index: 1;
+  }
+  .theme-picker[open] > .theme-toggle {
+    border-color: transparent;
+  }
+  .theme-picker[open]:not([data-theme-flight]) > .theme-toggle {
+    pointer-events: none;
+  }
+  .theme-picker[open]:not([data-theme-flight]) .theme-glyphs {
+    visibility: hidden;
+  }
+  .theme-panel {
     position: absolute;
-    inset-block-start: calc(100% + 10px);
+    inset-block-start: 0;
     inset-inline-end: 0;
-    min-width: 10rem;
-    padding: 6px;
+    display: flex;
+    inline-size: max-content;
+    align-items: flex-start;
+    justify-content: flex-end;
+    overflow: hidden;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--page-bg);
     box-shadow: 0 8px 28px #00000014;
+  }
+  .theme-options {
+    flex: none;
+    min-width: 10rem;
+    padding: 6px;
   }
   .theme-option {
     display: flex;
@@ -179,6 +220,12 @@ const themes = [
     font-size: 0.875rem;
     text-align: start;
     white-space: nowrap;
+    transition: none;
+  }
+  .theme-picker[open]:not([data-theme-flight]) .theme-option {
+    transition:
+      background-color 140ms ease,
+      color 160ms ease;
   }
   .theme-option:is(:hover, :focus-visible, [aria-pressed='true']) {
     background: var(--soft);
@@ -191,44 +238,54 @@ const themes = [
   .theme-option[aria-pressed='true'] .theme-check {
     visibility: visible;
   }
-  .theme-icon {
-    display: block;
-    overflow: visible;
+  .theme-glyphs {
+    display: grid;
+    width: 20px;
+    height: 20px;
+    color: var(--secondary);
+    pointer-events: none;
   }
-  .theme-disc,
-  .theme-rays {
-    transform-origin: 12px 12px;
+  .theme-glyph,
+  .theme-row-icon {
+    display: flex;
+    flex: none;
   }
-  .theme-disc {
-    transform: scale(0.57);
-  }
-  .theme-cutout {
-    transform: translate(8px, -8px);
-  }
-  .theme-rays {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-  }
-  :global(.dark) .theme-disc {
-    transform: scale(1);
-  }
-  :global(.dark) .theme-cutout {
-    transform: translate(-3px, 3px);
-  }
-  :global(.dark) .theme-rays {
+  .theme-glyph {
+    grid-area: 1 / 1;
     opacity: 0;
-    transform: rotate(-45deg) scale(0.55);
+    transform: translateY(3px) scale(0.82);
   }
-  .theme-toggle[data-ready] :is(.theme-disc, .theme-cutout) {
-    transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  :global(html[data-theme-preference='light'])
+    .theme-picker:not([data-theme-flight])
+    [data-theme-glyph='light'],
+  :global(html[data-theme-preference='dark'])
+    .theme-picker:not([data-theme-flight])
+    [data-theme-glyph='dark'],
+  :global(html[data-theme-preference='system'])
+    .theme-picker:not([data-theme-flight])
+    [data-theme-glyph='system'],
+  .theme-picker[data-theme-flight='light'] [data-theme-glyph='light'],
+  .theme-picker[data-theme-flight='dark'] [data-theme-glyph='dark'],
+  .theme-picker[data-theme-flight='system'] [data-theme-glyph='system'] {
+    opacity: 1;
+    transform: none;
   }
-  .theme-toggle[data-ready] .theme-rays {
+  .theme-picker:not([open]) .theme-toggle[data-ready] .theme-glyph {
     transition:
-      transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 240ms ease;
+      opacity 170ms ease,
+      transform 210ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .theme-picker[open] .theme-glyph {
+    transition: none;
+  }
+  .theme-picker[data-theme-flight='light'] [data-theme-choice='light'] .theme-row-icon,
+  .theme-picker[data-theme-flight='dark'] [data-theme-choice='dark'] .theme-row-icon,
+  .theme-picker[data-theme-flight='system'] [data-theme-choice='system'] .theme-row-icon {
+    visibility: hidden;
   }
   @media (prefers-reduced-motion: reduce) {
-    .theme-toggle[data-ready] :is(.theme-disc, .theme-cutout, .theme-rays) {
+    .theme-picker:not([open]) .theme-toggle[data-ready] .theme-glyph,
+    .theme-picker[open]:not([data-theme-flight]) .theme-option {
       transition: none;
     }
   }
