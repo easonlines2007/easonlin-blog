@@ -84,9 +84,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
         let choice = 'light'
         try {
           const saved = localStorage.getItem('notes-theme')
-          if (saved === 'light' || saved === 'dark') choice = saved
+          if (saved === 'light' || saved === 'dark' || saved === 'system') choice = saved
         } catch {}
-        const dark = choice === 'dark'
+        const dark =
+          choice === 'dark' ||
+          (choice === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.classList.toggle('dark', dark)
         document.documentElement.dataset.themePreference = choice
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
