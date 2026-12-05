@@ -5,7 +5,6 @@ import { essayPresentation, essayThumbnailId } from '@/lib/essay-presentation'
 import { getEssays } from '@/lib/essays'
 import { sectionTitles, sectionUrl, writingSections } from '@/lib/essay-sections'
 import { localeFromPath, localizePath, useTranslations } from '@/lib/i18n'
-import '@/styles/essays.css'
 
 const locale = localeFromPath(Astro.url.pathname)
 const t = useTranslations(locale)
@@ -14,66 +13,57 @@ const essays = await getEssays(locale)
 ---
 
 <BaseLayout title={t('随笔')}>
-  <div class="writing-index">
-    <PageHeader title="随笔" englishTitle={english('随笔')} />
-    <nav class="writing-sections" aria-label={t('随笔')}>
-      {writingSections.map((section) => {
-        const title = sectionTitles[section]
-        const entries = essays.filter((essay) => essay.data.section === section)
-        const count = entries.length
-        const presentations = entries.map(essayPresentation)
-        const cover = presentations.find(({ image }) => image)?.image
-        const previews = presentations.flatMap(({ images }) =>
-          images.map((image) => {
-            const thumbnail = essayThumbnailId(image.src)
-            return {
-              src: thumbnail ? `/essay-covers/${thumbnail}.webp` : image.src,
-              featured: image === cover
-            }
-          })
-        )
-        return (
-          <a
-            class="section-link"
-            href={localizePath(sectionUrl(section), locale)}
-            data-astro-prefetch
-          >
-            <div class:list={['section-title', cover && 'has-cover']}>
-              <h2 class="section-name" aria-label={t(title)}>
-                {Array.from(title, (character) => (
-                  <span class="section-character" lang="zh-CN" aria-hidden="true">
-                    {character}
-                  </span>
-                ))}
-              </h2>
-              {!!previews.length && (
-                <span class="section-previews" aria-hidden="true">
-                  {previews.map(({ src, featured }, index) => (
-                    <img
-                      class:list={[featured && 'section-preview-cover']}
-                      {src}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      fetchpriority="low"
-                      style={{ '--preview-order': index }}
-                    />
-                  ))}
+  <PageHeader title="随笔" englishTitle={english('随笔')} />
+  <nav class="writing-sections" aria-label={t('随笔')}>
+    {writingSections.map((section) => {
+      const title = sectionTitles[section]
+      const entries = essays.filter((essay) => essay.data.section === section)
+      const count = entries.length
+      const previews = entries.flatMap((essay) =>
+        essayPresentation(essay).images.map(({ src }) => {
+          const thumbnail = essayThumbnailId(src)
+          return thumbnail ? `/essay-covers/${thumbnail}.webp` : src
+        })
+      )
+      return (
+        <a
+          class="section-link"
+          href={localizePath(sectionUrl(section), locale)}
+          data-astro-prefetch
+        >
+          <div class="section-title">
+            <h2 class="section-name" aria-label={t(title)}>
+              {Array.from(title, (character) => (
+                <span class="section-character" lang="zh-CN" aria-hidden="true">
+                  {character}
                 </span>
-              )}
-            </div>
-            <span class="section-meta">
-              <i lang="en" aria-hidden={locale === 'en' ? 'true' : undefined}>
-                {english(title)}
-              </i>
-              <span aria-hidden="true"> · </span>
-              {locale === 'zh' ? `${count} 篇` : `${count} ${count === 1 ? 'piece' : 'pieces'}`}
-            </span>
-          </a>
-        )
-      })}
-    </nav>
-  </div>
+              ))}
+            </h2>
+            {!!previews.length && (
+              <span class="section-previews" aria-hidden="true">
+                {previews.map((src, index) => (
+                  <img
+                    {src}
+                    alt=""
+                    decoding="async"
+                    fetchpriority="low"
+                    style={{ '--preview-order': index }}
+                  />
+                ))}
+              </span>
+            )}
+          </div>
+          <span class="section-meta">
+            <i lang="en" aria-hidden={locale === 'en' ? 'true' : undefined}>
+              {english(title)}
+            </i>
+            <span aria-hidden="true"> · </span>
+            {locale === 'zh' ? `${count} 篇` : `${count} ${count === 1 ? 'piece' : 'pieces'}`}
+          </span>
+        </a>
+      )
+    })}
+  </nav>
 </BaseLayout>
 
 <style>
@@ -140,7 +130,7 @@ const essays = await getEssays(locale)
     position: absolute;
     inset: 0;
     display: grid;
-    grid-template-columns: var(--preview-columns, minmax(0, 0.92fr) minmax(0, 1.08fr));
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     grid-auto-rows: minmax(0, 1fr);
     width: min(55cqw, 15rem);
     height: min(46cqw, 12.5rem);
@@ -151,7 +141,7 @@ const essays = await getEssays(locale)
     pointer-events: none;
   }
   .section-previews:has(> img:nth-child(5)) {
-    --preview-columns: minmax(0, 0.92fr) minmax(0, 1.13fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.13fr) minmax(0, 0.95fr);
   }
   .section-previews img {
     width: auto;
@@ -197,72 +187,19 @@ const essays = await getEssays(locale)
   .section-link:is(:focus-visible, :active) {
     --spread-progress: 1;
   }
+  @media (max-width: 560px) {
+    .section-link {
+      gap: 3rem;
+    }
+  }
   @media (hover: hover) {
     .section-link:hover {
       --spread-progress: 1;
     }
   }
-  @media (max-width: 600px), (hover: none) and (pointer: coarse) {
-    .section-link {
-      --spread-progress: 0;
-      min-height: clamp(16rem, 37svh, 24rem);
-      gap: 1.75rem;
-    }
-    .section-title.has-cover {
-      --spread-progress: 1;
-      --title-spread-x: min(26cqw, 6rem);
-      --title-spread-y: 1.25rem;
-    }
-    .section-character {
-      transition: none;
-    }
-    .has-cover .section-character {
-      animation: writing-section-open 280ms var(--reveal-easing) both;
-    }
-    .section-link:active .section-name {
-      color: var(--accent);
-    }
-    .section-previews {
-      grid-template-columns: minmax(0, 1fr);
-      width: min(70cqw, 9rem);
-      height: min(50cqw, 5.5rem);
-      padding: 0;
-    }
-    .section-previews img {
-      display: none;
-    }
-    .section-previews .section-preview-cover {
-      display: block;
-      opacity: 1;
-      rotate: -3deg;
-      scale: 1;
-      translate: none;
-      transition: none;
-      animation: writing-cover-in 240ms var(--reveal-easing) 35ms both;
-    }
-    .section-link:nth-child(2) .section-preview-cover {
-      rotate: 3deg;
-      animation-delay: 65ms;
-    }
-  }
-  @keyframes writing-section-open {
-    from {
-      translate: calc(var(--title-spread-x) * var(--spread-direction) * 0.75)
-        calc(var(--title-spread-y) * var(--spread-direction) * 0.7);
-    }
-  }
-  @keyframes writing-cover-in {
-    from {
-      opacity: 0.65;
-      translate: 0 4px;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     .section-character,
-    .has-cover .section-character,
-    .section-previews img,
-    .section-previews .section-preview-cover {
-      animation: none;
+    .section-previews img {
       transition: none;
     }
   }

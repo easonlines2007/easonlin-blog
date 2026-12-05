@@ -112,21 +112,6 @@ html[data-newspaper-transition]::view-transition-new(newspaper-incoming) {
   clip-path: inset(var(--newspaper-clip-incoming, 0px) 0 0);
 }
 
-html[data-compact-writing-transition]::view-transition-old(newspaper-outgoing) {
-  animation: newspaper-fade 140ms ease-in reverse both;
-}
-html[data-compact-writing-transition]::view-transition-new(newspaper-incoming) {
-  animation: newspaper-fade 200ms ease-out both;
-}
-@keyframes newspaper-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 /* Soften the outgoing page once, then crossfade to delayed, sharp incoming text.
    A constant blur keeps filter interpolation off the main thread. Only snapshots
    receive the effect; the shared title, live hovers and header stay sharp. */
