@@ -30,4 +30,6 @@ written: '2026-07-04'
 
 不知道，也许这就是这段文字的目的吧——终于差不多困了。
 
+![一个看手机的行人和街角的一只黄狗](/essays/information-overload/cover.webp)
+
 ![图像](/essays/information-overload/image-01.webp)

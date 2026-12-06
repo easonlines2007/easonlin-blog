@@ -52,6 +52,11 @@ export function essayPresentation(entry: {
   const short = paragraphs.length === 1 && excerpt.includes('\n')
   const images: EssayImage[] = []
   collectImages(tree, images)
-  if (entry.id === 'nineteen') images.splice(1)
-  return { excerpt, short, images, image: images.at(entry.id === 'stray-thoughts' ? 2 : 0) }
+  const cover = images.find(({ src }) => src === `/essays/${entry.id}/cover.webp`)
+  return {
+    excerpt,
+    short,
+    images: cover ? [cover] : images,
+    image: cover ?? images.at(entry.id === 'stray-thoughts' ? 2 : 0)
+  }
 }

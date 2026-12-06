@@ -16,4 +16,6 @@ written: '2025-08'
 太阳仍会升起，生活还得继续。  
 我希望——不，我确信——这会是个无悔的选择。
 
+![星空下，一个人仰头望着地球](/essays/no-regrets/cover.webp)
+
 ![图像](/essays/no-regrets/image-01.webp)

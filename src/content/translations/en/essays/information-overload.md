@@ -2,7 +2,7 @@
 kind: essays
 source: information-overload
 title: Information Overload
-sourceHash: 71d2a87b6f1f0b24347410c037b00e9f7a7be213015cd1984385708c6bd24fee
+sourceHash: 75a2ada472ffdeac0befce441cc5948ccdc240adfdba9c32cf890b5aabb21537
 publish: true
 translationMethod: ai-assisted
 ---
@@ -32,5 +32,7 @@ What the hell does any of it have to do with me? Am I supposed to watch a few cu
 …
 
 I do not know. Perhaps that was the point of writing this—I am finally getting sleepy.
+
+![A pedestrian looking at a phone and a yellow dog on a street corner](/essays/information-overload/cover.webp)
 
 ![A late-night moment](/essays/information-overload/image-01.webp)

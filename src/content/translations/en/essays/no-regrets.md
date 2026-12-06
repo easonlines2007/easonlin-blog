@@ -2,7 +2,7 @@
 kind: essays
 source: no-regrets
 title: “A Choice Without Regret”
-sourceHash: 86e21af4322a8b77265f0beed45eb9e683ca6a81918af88d0415db8793a46a6f
+sourceHash: 9bd88b9eb1987e0421bea1394f96c1f4533690b09ae5ecaebfdcf4dddfb81ebf
 publish: true
 translationMethod: ai-assisted
 ---
@@ -18,5 +18,7 @@ Then why go abroad at all? Embarrassingly, the reason behind my decision seems r
 Well, here we are. Time to sleep.  
 The sun will rise again, and life will go on.  
 I hope—no, I am certain—that this will be a choice without regret.
+
+![A person looking up at Earth against a starry sky](/essays/no-regrets/cover.webp)
 
 ![A moment before a new chapter](/essays/no-regrets/image-01.webp)
