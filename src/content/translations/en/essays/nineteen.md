@@ -2,7 +2,7 @@
 kind: essays
 source: nineteen
 title: / 19 /
-sourceHash: a1ec16f0cac13545287fc8b0c60c1998523f91eefa3aa4d1a8f43c86a3d357f0
+sourceHash: 81f395c251c10d26228fa2e50e45cc672c107aa6269d8dafd34fc8bcbfe4d9d9
 publish: true
 translationMethod: ai-assisted
 ---
@@ -27,5 +27,7 @@ Midnight rambling—take it as a joke.
 Back to the point: happy nineteenth birthday.
 
 For this new year, I only hope to meet its challenges steadily and set out with a lighter load.
+
+![A gold-colored coin with a silver rim held close to the camera](/essays/nineteen/cover.webp)
 
 ![A nineteenth-birthday memory](/essays/nineteen/image-01.webp)

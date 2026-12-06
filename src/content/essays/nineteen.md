@@ -25,4 +25,6 @@ written: '2026-05-04'
 
 只愿新的一岁，接稳挑战，轻装出发。
 
+![一枚银边金色硬币被举到镜头前](/essays/nineteen/cover.webp)
+
 ![图像](/essays/nineteen/image-01.webp)
