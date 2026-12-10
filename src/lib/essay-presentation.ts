@@ -52,7 +52,15 @@ export function essayPresentation(entry: {
   const short = paragraphs.length === 1 && excerpt.includes('\n')
   const images: EssayImage[] = []
   collectImages(tree, images)
-  const cover = images.find(({ src }) => src === `/essays/${entry.id}/cover.webp`)
+  const coverSrc = `/essays/${entry.id}/cover.webp`
+  const standaloneCover =
+    entry.id === 'ability-and-desire'
+      ? {
+          src: coverSrc,
+          alt: entry.translation ? 'A figure reflected in stone' : '石面上的人物倒影'
+        }
+      : undefined
+  const cover = images.find(({ src }) => src === coverSrc) ?? standaloneCover
   return {
     excerpt,
     short,
