@@ -1858,6 +1858,14 @@
       "language": "Astro",
       "stars": 0,
       "fork": false
+    },
+    {
+      "name": "tomorrow-better",
+      "description": "Tomorrow, better · Demà, millor — a Catalan mobile-first prototype for a fictional wellness diary, fatigue estimates and a family ledger.",
+      "url": "https://github.com/easonlines2007/tomorrow-better",
+      "language": "JavaScript",
+      "stars": 0,
+      "fork": false
     }
   ],
   "profile": {
