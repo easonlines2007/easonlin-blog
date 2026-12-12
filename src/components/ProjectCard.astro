@@ -8,24 +8,46 @@ interface Props {
   project: (typeof projects)[number]
 }
 const { project } = Astro.props
+const summaries: Record<string, string> = {
+  'catalan-dictionary':
+    '随身查阅加泰语单词。输入中文、西班牙语或加泰语，查看释义、读音并收藏生词。',
+  'easonlin-blog': '用 Astro 搭建的个人博客，整理课程笔记、生活随笔和自己做的项目。',
+  'tomorrow-better': '加泰语健康日记原型，用模拟数据展示每日记录、次日疲劳预测和家庭记账。'
+}
+const summary = project.fork ? undefined : summaries[project.name]
 ---
 
 <li>
   <a
-    class="project-card entry-surface"
+    class:list={['project-card entry-surface', { showcase: summary }]}
     href={project.url}
     target="_blank"
     rel="noopener noreferrer"
   >
-    <span class="project-kind">{t(project.kind)}</span>
-    <h3 class="lift-text">{project.name}</h3>
-    <p>{project.description}</p>
-    <span class="project-meta">
-      <span>{project.language ?? 'GitHub'}</span>
-      <span class="project-open">
-        <span class="lift-text">{t('查看仓库')}</span> <Icon name="next" />
+    <div class="overview">
+      <span class="project-kind">{t(project.kind)}</span>
+      <h3 class="lift-text">{project.name}</h3>
+      <p>{locale === 'zh' && summary ? summary : project.description}</p>
+      <span class="project-meta">
+        <span>{project.language ?? 'GitHub'}</span>
+        <span class="project-open">
+          <span class="lift-text">{t('查看仓库')}</span> <Icon name="next" />
+        </span>
       </span>
-    </span>
+    </div>
+    {summary && (
+      <div class="preview" aria-hidden="true">
+        {[1, 2].map((index) => (
+          <img
+            src={`/project-previews/${project.name}-${index}.webp`}
+            alt=""
+            loading="lazy"
+            width="621"
+            height="1245"
+          />
+        ))}
+      </div>
+    )}
   </a>
 </li>
 <style>
@@ -36,6 +58,48 @@ const { project } = Astro.props
     padding: 22px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
+  }
+  .overview {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 43%;
+    gap: 7%;
+    align-items: center;
+    padding: 26px;
+  }
+  .preview {
+    display: flex;
+    gap: 4%;
+    aspect-ratio: 1.48;
+    overflow: hidden;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--secondary) 12%, transparent);
+    padding: 5% 5% 0;
+  }
+  .preview img {
+    width: 48%;
+    height: auto;
+    align-self: flex-start;
+    border-radius: 6px;
+    box-shadow: 0 2px 10px #0002;
+  }
+  .preview img + img {
+    margin-top: 9%;
+  }
+  @media (max-width: 680px) {
+    .showcase {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 18px;
+      gap: 18px;
+    }
+    .preview {
+      aspect-ratio: 1.65;
+    }
   }
   .project-kind {
     color: var(--accent);
