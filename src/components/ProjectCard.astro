@@ -12,10 +12,16 @@ const summaries: Record<string, string> = {
   'catalan-dictionary':
     '随身查阅加泰语单词。输入中文、西班牙语或加泰语，查看释义、读音并收藏生词。',
   'easonlin-blog': '用 Astro 搭建的个人博客，整理课程笔记、生活随笔和自己做的项目。',
+  Meowords:
+    locale === 'en'
+      ? 'I built Meowords to learn Catalan. Import your own word lists, listen to examples and review offline with spaced repetition.'
+      : '为了学加泰语，我做了这个多语言背词应用。可以导入自己的词书，听例句、练拼写，离线也能按间隔复习。',
   'tomorrow-better':
     'BitsxlaMarató 2026 参赛项目。加泰语健康日记原型，用模拟数据展示每日记录、次日疲劳预测和家庭记账。'
 }
 const summary = project.fork ? undefined : summaries[project.name]
+const description =
+  summary && (locale === 'zh' || project.name === 'Meowords') ? summary : project.description
 ---
 
 <li>
@@ -30,7 +36,7 @@ const summary = project.fork ? undefined : summaries[project.name]
       <h3 class="lift-text">{project.name}</h3>
       <p>
         {locale === 'en' && project.name === 'tomorrow-better' && 'Built for BitsxlaMarató 2026. '}
-        {locale === 'zh' && summary ? summary : project.description}
+        {description}
       </p>
       <span class="project-meta">
         <span>{project.language ?? 'GitHub'}</span>
