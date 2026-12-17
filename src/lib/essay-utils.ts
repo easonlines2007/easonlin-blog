@@ -37,4 +37,14 @@ export function sortEssays<T extends EssayMeta>(essays: T[]): T[] {
   )
 }
 
+// Feature the newest long-form essay; keep four other pieces in date order without duplication.
+export function homeWritingSelection<
+  T extends EssayMeta & { data: { section: 'fragments' | 'essays' } }
+>(essays: T[]) {
+  const sorted = sortEssays(essays)
+  const featured = sorted.find((essay) => essay.data.section === 'essays')
+  const others = sorted.filter((essay) => essay.id !== featured?.id).slice(0, 4)
+  return { featured, others }
+}
+
 export const essayUrl = (id: string) => `/blog/${id.split('/').map(encodeURIComponent).join('/')}`

@@ -5,12 +5,8 @@ interface ExcerptPart {
   strong?: boolean
 }
 
-// Directory-only selections; the full essays and homepage excerpts keep their source text.
+// Selected excerpts for long-form directory cards and the homepage feature.
 const excerpts: Record<string, Record<Locale, ExcerptPart[]>> = {
-  'old-wound': {
-    zh: [{ text: '半年的时间，也就半片指甲盖吗？' }],
-    en: [{ text: 'Is half a year really only half a fingernail?' }]
-  },
   nineteen: {
     zh: [{ text: '夜半的梦呓，看个笑话罢。\n言归正传，19岁生日快乐。' }],
     en: [

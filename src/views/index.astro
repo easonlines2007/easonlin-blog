@@ -3,8 +3,10 @@ import { localeFromPath, localizePath, useTranslations, noteCount } from '@/lib/
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { getNotes } from '@/lib/notes'
 import { getEssays } from '@/lib/essays'
-import { essayUrl, formatWritingDate } from '@/lib/essay-utils'
+import { essayUrl, formatWritingDate, homeWritingSelection } from '@/lib/essay-utils'
 import { essayPresentation } from '@/lib/essay-presentation'
+import { directoryExcerpt } from '@/lib/essay-excerpts'
+import { sectionTitles } from '@/lib/essay-sections'
 import '@/styles/essays.css'
 import { topicUrl } from '@/lib/note-utils'
 import { getTopics } from '@/lib/topics'
@@ -19,6 +21,8 @@ const t = useTranslations(locale)
 const path = (href: string) => localizePath(href, locale)
 const notes = await getNotes(locale)
 const essays = await getEssays(locale)
+const { featured, others } = homeWritingSelection(essays)
+const featuredExcerpt = featured ? directoryExcerpt(featured.id, locale) : undefined
 const topics = getTopics(notes)
 ---
 
@@ -80,23 +84,33 @@ const topics = getTopics(notes)
       </h2>
       <div class="section-body">
         <ul class="home-row-list">
-          {essays.slice(0, 1).map((essay) => (
+          {featured && (
             <li class="home-essay-feature">
-              <a href={path(essayUrl(essay.id))}>
-                <p class="home-essay-excerpt">{essayPresentation(essay).excerpt}</p>
+              <a href={path(essayUrl(featured.id))}>
+                <p class="home-essay-excerpt">
+                  {featuredExcerpt
+                    ? featuredExcerpt.map((part) =>
+                        part.strong ? <strong>{part.text}</strong> : part.text
+                      )
+                    : essayPresentation(featured).excerpt}
+                </p>
                 <span class="home-essay-attribution">
-                  {essay.data.title}
+                  {featured.data.title}
                   <span aria-hidden="true"> · </span>
-                  <time datetime={essay.data.written}>
-                    {formatWritingDate(essay.data.written, locale)}
+                  <time datetime={featured.data.written}>
+                    {formatWritingDate(featured.data.written, locale)}
                   </time>
                   <span aria-hidden="true"> ↗</span>
                 </span>
               </a>
             </li>
-          ))}
-          {essays.slice(1, 3).map((essay) => (
-            <HomeRow label={t('随笔')} title={essay.data.title} href={path(essayUrl(essay.id))} />
+          )}
+          {others.map((essay) => (
+            <HomeRow
+              label={t(sectionTitles[essay.data.section])}
+              title={essay.data.title}
+              href={path(essayUrl(essay.id))}
+            />
           ))}
         </ul>
       </div>
