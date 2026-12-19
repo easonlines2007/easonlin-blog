@@ -56,40 +56,43 @@ const { short } = essayPresentation(essay)
           {title}
         </span>
       </h1>
-      <div class="article-date enter">
+      <div class="article-date">
         <time datetime={written}>
           {locale === 'en' ? 'Written' : '写于'} {formatWritingDate(written, locale)}
         </time>
       </div>
+      <span class="article-rule" aria-hidden="true"></span>
     </header>
-    <div class="prose essay-prose enter" id="article-content">
-      <Content />
+    <div class="essay-content">
+      <div class="prose essay-prose" id="article-content">
+        <Content />
+      </div>
+      <div class="literary-endmark" aria-hidden="true">
+        ❧
+      </div>
+      <footer class="article-bottom" data-pagefind-ignore>
+        {locale === 'en' && <a href={essayUrl(essay.id)}>Read Chinese original</a>}
+        <a href={path('/blog')}>
+          <span class="lift-text">{t('全部随笔')}</span>
+        </a>
+      </footer>
+      {(newer || older) && (
+        <nav class="module-navigation" aria-label={t('随笔阅读导航')} data-pagefind-ignore>
+          {newer && (
+            <a class="entry-surface" href={path(essayUrl(newer.id))}>
+              <span>{t('较新一篇')}</span>
+              <strong class="lift-text">{newer.data.title}</strong>
+            </a>
+          )}
+          {older && (
+            <a class="module-next entry-surface" href={path(essayUrl(older.id))}>
+              <span>{t('较早一篇')}</span>
+              <strong class="lift-text">{older.data.title}</strong>
+            </a>
+          )}
+        </nav>
+      )}
     </div>
-    <div class="literary-endmark" aria-hidden="true">
-      ❧
-    </div>
-    <footer class="article-bottom" data-pagefind-ignore>
-      {locale === 'en' && <a href={essayUrl(essay.id)}>Read Chinese original</a>}
-      <a href={path('/blog')}>
-        <span class="lift-text">{t('全部随笔')}</span>
-      </a>
-    </footer>
-    {(newer || older) && (
-      <nav class="module-navigation" aria-label={t('随笔阅读导航')} data-pagefind-ignore>
-        {newer && (
-          <a class="entry-surface" href={path(essayUrl(newer.id))}>
-            <span>{t('较新一篇')}</span>
-            <strong class="lift-text">{newer.data.title}</strong>
-          </a>
-        )}
-        {older && (
-          <a class="module-next entry-surface" href={path(essayUrl(older.id))}>
-            <span>{t('较早一篇')}</span>
-            <strong class="lift-text">{older.data.title}</strong>
-          </a>
-        )}
-      </nav>
-    )}
   </article>
   <ArticleTools />
 </BaseLayout>

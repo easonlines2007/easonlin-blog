@@ -20,12 +20,16 @@ html[data-newspaper-transition] .nav-character {
 
 /* The browser interpolates the selected title's bounds between both documents.
    Animate only its snapshots; the nested .lift-text keeps its existing hover. */
+html[data-newspaper-transition] {
+  --title-duration: 440ms;
+  --title-ease: cubic-bezier(0.42, 0, 0.58, 1);
+}
 html[data-newspaper-transition]::view-transition-group(newspaper-essay-title) {
   transform-origin: 0 0;
   /* Zero velocity at both ends, with continuous acceleration/deceleration.
      The symmetric curve also feels natural when returning to the list. */
-  animation-duration: 440ms;
-  animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+  animation-duration: var(--title-duration);
+  animation-timing-function: var(--title-ease);
   z-index: 2;
 }
 html[data-essay-title-optimized]::view-transition-group(newspaper-essay-title) {
@@ -57,6 +61,17 @@ html[data-newspaper-transition]::view-transition-old(newspaper-essay-title) {
 html[data-newspaper-transition]::view-transition-new(newspaper-essay-title) {
   animation: newspaper-title-in 200ms ease-out both;
 }
+/* WebKit can leave the new snapshot blank mid-flight. Keep the original
+   glyphs on the same path until the live heading takes over. */
+@supports (font: -apple-system-body) {
+  html[data-essay-title-optimized]::view-transition-old(newspaper-essay-title),
+  html[data-essay-title-optimized]::view-transition-new(newspaper-essay-title) {
+    animation: none;
+  }
+  html[data-essay-title-optimized]::view-transition-new(newspaper-essay-title) {
+    opacity: 0;
+  }
+}
 @keyframes newspaper-title-out {
   from {
     opacity: 1;
@@ -77,8 +92,19 @@ html[data-newspaper-transition]::view-transition-new(newspaper-essay-title) {
 html[data-newspaper-view='outgoing']:not([data-theme-transition]) #main {
   view-transition-name: newspaper-outgoing;
 }
-html[data-newspaper-view='incoming']:not([data-theme-transition]) #main {
+/* Keep the essay in the live root so its paragraphs can finish settling
+   independently of the shorter shared-title animation. */
+html[data-newspaper-view='incoming']:not(
+    [data-theme-transition],
+    [data-writing-transition],
+    [data-essay-returning]
+  )
+  #main:not(:has(> .essay-article)) {
   view-transition-name: newspaper-incoming;
+}
+/* Links from the home page and adjacent essays have no shared heading. */
+html[data-newspaper-view='incoming']:not([data-essay-title-optimized]) .essay-article h1 {
+  animation: writing-appear 230ms ease-out 105ms backwards;
 }
 
 /* The paper, navigation and footer stay still; only the content has motion. */
@@ -161,6 +187,102 @@ html[data-newspaper-transition='back'] {
   to {
     opacity: 1;
     transform: translateX(0);
+  }
+}
+
+/* Only the index has the two glyphs. Their individual snapshots can travel
+   beyond the clipped columns while the rest of the index recedes together. */
+html[data-writing-transition='open'] [data-spreading] .section-character:first-child {
+  view-transition-name: writing-first;
+}
+html[data-writing-transition='open'] [data-spreading] .section-character:last-child {
+  view-transition-name: writing-last;
+}
+html[data-writing-transition='open'] #main:has(.writing-sections) + .site-footer {
+  view-transition-name: writing-footer;
+}
+html[data-writing-transition]::view-transition-group(writing-footer) {
+  animation: none;
+}
+html[data-writing-transition]::view-transition-group(writing-first) {
+  --travel-x: var(--writing-left, -40vw);
+  --travel-y: max(-14vh, -8rem);
+}
+html[data-writing-transition]::view-transition-group(writing-last) {
+  --travel-x: var(--writing-right, 40vw);
+  --travel-y: min(14vh, 8rem);
+}
+html[data-writing-transition]::view-transition-group(writing-first),
+html[data-writing-transition]::view-transition-group(writing-last) {
+  z-index: 2;
+  animation: writing-spread 520ms cubic-bezier(0.3, 0.06, 0.21, 1) both;
+}
+html[data-writing-transition]::view-transition-old(writing-first),
+html[data-writing-transition]::view-transition-old(writing-last) {
+  animation: none;
+}
+@keyframes writing-spread {
+  from {
+    translate: 0 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  65%,
+  100% {
+    opacity: 0;
+  }
+  to {
+    translate: var(--travel-x) var(--travel-y);
+  }
+}
+
+html[data-writing-transition='open']::view-transition-old(newspaper-outgoing),
+html[data-writing-transition='open']::view-transition-old(writing-footer) {
+  animation: newspaper-title-out 180ms ease-in-out both;
+}
+
+/* Let the live journal settle in place. Only the two glyphs travel, so no
+   moving edge cuts across type or photographs as they become visible. */
+html[data-writing-transition='open'] .essay-journal > :not(.journal-contents) {
+  animation: writing-appear 300ms ease-out 125ms both;
+}
+html[data-writing-transition='open'] .journal-entry {
+  animation: writing-appear 340ms cubic-bezier(0.32, 0, 0.24, 1) 165ms both;
+}
+html[data-writing-transition='open'] .journal-photo {
+  animation: writing-appear 290ms ease-out 215ms both;
+}
+@keyframes writing-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+html[data-writing-transition='close']::view-transition-old(newspaper-outgoing) {
+  animation: writing-away 420ms ease-in-out both;
+}
+@keyframes writing-away {
+  54%,
+  100% {
+    opacity: 0;
+  }
+}
+html[data-writing-transition='close'][data-newspaper-view='incoming'] :is(#main, .site-footer) {
+  animation: newspaper-title-in 300ms ease-out 110ms both;
+}
+html[data-writing-transition='close'] [data-spreading] .section-character {
+  /* Compose with the existing hover translate, including a restored pointer. */
+  animation: writing-fold 410ms cubic-bezier(0.42, 0.5, 0.24, 1) both;
+}
+@keyframes writing-fold {
+  from {
+    transform: translate(
+      calc(var(--spread-direction) * min(68cqw, 21rem)),
+      calc(var(--spread-direction) * 4rem)
+    );
   }
 }
 

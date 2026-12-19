@@ -21,12 +21,31 @@ import '../styles/page-transitions.css'
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     let activeTransition
     let sharedTitle
+    let sharedRule
+    let ruleProperties = []
+    let writingLink
 
     function reset() {
+      sharedRule?.style.removeProperty('view-transition-name')
+      sharedRule = undefined
+      if (root.hasAttribute('data-essay-sweep')) {
+        window.removeEventListener('scroll', finishSweep)
+        delete root.dataset.essaySweep
+        delete root.dataset.essayClosing
+        ruleProperties.forEach((name) => root.style.removeProperty(`--rule-${name}`))
+      }
+      writingLink?.removeAttribute('data-spreading')
+      writingLink = undefined
+      delete root.dataset.writingTransition
+      root.style.removeProperty('--writing-left')
+      root.style.removeProperty('--writing-right')
+      sharedTitle?.closest('.journal-entry')?.removeAttribute('data-returning')
       sharedTitle?.style.removeProperty('view-transition-name')
       sharedTitle = undefined
       delete root.dataset.newspaperTransition
       delete root.dataset.newspaperView
+      delete root.dataset.essayLeaving
+      delete root.dataset.essayReturning
       delete root.dataset.essayTitleOptimized
       root.style.removeProperty('--newspaper-clip-outgoing')
       root.style.removeProperty('--newspaper-clip-incoming')
@@ -67,11 +86,107 @@ import '../styles/page-transitions.css'
       root.dataset.essayTitleOptimized = ''
     }
 
-    function prepareEssayTitle(activation, view) {
+    function measureSpread() {
+      const main = document.querySelector('#main')
+      // The captured transforms include any unfinished hover. Measure once so
+      // both characters clear the page at the same time, even on a narrow phone.
+      const positions = ['first', 'last'].map((name) => {
+        const style = getComputedStyle(root, `::view-transition-group(writing-${name})`)
+        if (style.transform === 'none') return NaN
+        const matrix = new DOMMatrixReadOnly(style.transform)
+        return matrix.m41 + (matrix.a * Number.parseFloat(style.width)) / 2
+      })
+      if (!positions.every(Number.isFinite)) return
+      const [first, last] = positions
+      const left = (root.clientWidth - main.offsetWidth) / 2
+      const edge = Math.max(-40, left - 100)
+      root.style.setProperty('--writing-left', `${edge - first}px`)
+      root.style.setProperty('--writing-right', `${root.clientWidth - edge - last}px`)
+    }
+
+    function finishSweep() {
+      // The sweep is measured in viewport coordinates. Release the clip as soon
+      // as the reader scrolls and settle the normal article entrance, too.
+      activeTransition?.skipTransition()
+      reset()
+      for (const animation of document.getAnimations()) {
+        if (animation.animationName?.startsWith('essay-')) animation.finish()
+      }
+    }
+
+    function prepareRuleSweep() {
+      if (!sharedTitle || !root.hasAttribute('data-essay-title-optimized')) return
+      // Old-only groups retain their viewport coordinates, including scroll.
+      const closing = !sharedTitle.dataset.essayList
+      const snapshot = (name) => {
+        const style = getComputedStyle(root, `::view-transition-group(${name})`)
+        if (style.transform === 'none') return
+        const { m41: x, m42: y } = new DOMMatrixReadOnly(style.transform)
+        return { x, y, width: parseFloat(style.width) }
+      }
+      const list = closing ? sharedRule?.getBoundingClientRect() : snapshot('essay-rule')
+      const header = sharedTitle.closest('.article-header')?.getBoundingClientRect()
+      const head = closing
+        ? snapshot('essay-head')
+        : header && { x: header.left, y: header.bottom - 1, width: header.width }
+      const body = closing
+        ? snapshot('essay-body')
+        : document.querySelector('.essay-content')?.getBoundingClientRect()
+      if (
+        !list?.width ||
+        !head?.width ||
+        !body ||
+        list.y < 0 ||
+        list.y >= innerHeight ||
+        head.y >= innerHeight
+      )
+        return
+      const geometry = {
+        x: list.x,
+        y: list.y,
+        scale: list.width / head.width,
+        left: head.x,
+        top: head.y,
+        width: head.width,
+        end: innerHeight + 1,
+        content: body.y
+      }
+      const { y } = list
+      if (closing) {
+        root.dataset.essayClosing = ''
+        sharedTitle.closest('.journal-entry').dataset.returning = ''
+      }
+      ruleProperties = Object.keys(geometry)
+      for (const [name, value] of Object.entries(geometry)) {
+        root.style.setProperty(`--rule-${name}`, name === 'scale' ? String(value) : `${value}px`)
+      }
+      // On a short viewport the destination can be almost at the bottom.
+      // Match the title's timing there so it can't overtake the lower rule.
+      const tight = geometry.top - y > (geometry.end - y) / 2
+      root.dataset.essaySweep = tight ? 'tight' : y < geometry.top ? 'above' : 'below'
+      if (!closing) window.addEventListener('scroll', finishSweep, { once: true, passive: true })
+    }
+
+    function prepareContent(activation, view) {
       const otherUrl = view === 'outgoing' ? activation?.entry?.url : activation?.from?.url
       if (!otherUrl) return
       const pathname = (url) => new URL(url, location.href).pathname.replace(/\/$/, '')
       const otherPath = pathname(otherUrl)
+      // Match the index and its own section in either direction, including history
+      // traversal. Capture the live hover positions without restarting the spread.
+      const link = [
+        ...document.querySelectorAll('.writing-sections .section-link, .essay-journal .back-link')
+      ].find((element) => pathname(element.href) === otherPath)
+      if (link) {
+        const onIndex = link.classList.contains('section-link')
+        root.dataset.writingTransition = onIndex === (view === 'outgoing') ? 'open' : 'close'
+        if (onIndex) {
+          writingLink = link
+          link.dataset.spreading = ''
+        }
+        return
+      }
+
       // Match by the article's canonical path, never by list order or title text.
       // Only the selected pair gets a snapshot; all other titles stay in main.
       const title = [...document.querySelectorAll('#main [data-essay-title]')].find((element) =>
@@ -80,6 +195,50 @@ import '../styles/page-transitions.css'
           : pathname(element.dataset.essayTitle) === otherPath
       )
       if (!title) return
+      // A section link creates a fresh history entry. Restore the selected
+      // row before capture just as the browser does for history traversal.
+      if (!title.dataset.essayList) {
+        const key = 'essay-row'
+        const list = title.closest('.journal-contents')
+        if (view === 'incoming') root.dataset.essayReturning = ''
+        try {
+          if (view === 'outgoing') {
+            sessionStorage.setItem(
+              key,
+              JSON.stringify({
+                path: otherPath,
+                top: title.getBoundingClientRect().top,
+                width: list.clientWidth,
+                rows: [...list.children].map((item) => item.style.gridRowEnd)
+              })
+            )
+          } else {
+            // The deferred masonry module may run after pagereveal. Seed its
+            // last layout for the snapshot, then let ResizeObserver take over.
+            const saved = JSON.parse(sessionStorage.getItem(key) || 'null')
+            const matches = saved?.path === pathname(title.dataset.essayTitle)
+            if (
+              matches &&
+              saved.width === list.clientWidth &&
+              saved.rows.length === list.children.length &&
+              saved.rows.every(Boolean) &&
+              matchMedia('(min-width: 601px)').matches
+            ) {
+              ;[...list.children].forEach((item, i) => (item.style.gridRowEnd = saved.rows[i]))
+              list.dataset.masonry = 'ready'
+            }
+            if (matches || activation.navigationType !== 'traverse') {
+              const top = matches ? saved.top : innerHeight / 2
+              scrollBy({
+                top: title.getBoundingClientRect().top - Math.min(top, innerHeight - 90),
+                behavior: 'instant'
+              })
+            }
+          }
+        } catch {
+          /* Storage can be disabled. */
+        }
+      }
       const bounds = title.getBoundingClientRect()
       const headerBottom =
         document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0
@@ -87,7 +246,13 @@ import '../styles/page-transitions.css'
       // with the page instead of travelling through the fixed navigation.
       if (bounds.top < Math.max(0, headerBottom) || bounds.bottom > innerHeight) return
       sharedTitle = title
+      if (view === 'outgoing' && title.dataset.essayList) root.dataset.essayLeaving = ''
       title.style.viewTransitionName = 'newspaper-essay-title'
+      if (!title.dataset.essayList) {
+        sharedRule = title.closest('h2')?.querySelector('.journal-rule')
+        if (sharedRule)
+          sharedRule.style.viewTransitionName = view === 'outgoing' ? 'essay-rule' : 'essay-trail'
+      }
     }
 
     function prepare(transition, activation, view) {
@@ -109,7 +274,7 @@ import '../styles/page-transitions.css'
         activation?.navigationType === 'traverse' && activation.entry.index < activation.from?.index
       root.dataset.newspaperTransition = backwards ? 'back' : 'forward'
       root.dataset.newspaperView = view
-      prepareEssayTitle(activation, view)
+      prepareContent(activation, view)
       if (view === 'incoming') {
         transition.ready
           .then(() => {
@@ -131,7 +296,11 @@ import '../styles/page-transitions.css'
             clips.forEach(([side, clip]) =>
               root.style.setProperty(`--newspaper-clip-${side}`, `${clip}px`)
             )
-            optimizeTitleSnapshot()
+            if (root.dataset.writingTransition === 'open') measureSpread()
+            else if (!root.dataset.writingTransition) {
+              optimizeTitleSnapshot()
+              prepareRuleSweep()
+            }
           })
           .catch(() => {})
       }

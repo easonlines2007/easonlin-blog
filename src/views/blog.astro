@@ -29,7 +29,7 @@ const essays = await getEssays(locale)
         <a
           class="section-link"
           href={localizePath(sectionUrl(section), locale)}
-          data-astro-prefetch
+          data-astro-prefetch="load"
         >
           <div class="section-title">
             <h2 class="section-name" aria-label={t(title)}>
@@ -65,6 +65,21 @@ const essays = await getEssays(locale)
     })}
   </nav>
 </BaseLayout>
+
+<script is:inline>
+  // Keep the hover moving outwards after a tap or pointer exit while the
+  // destination loads. Native navigation still owns cancellation and history.
+  window.navigation?.addEventListener('navigate', (event) => {
+    const link = [...document.querySelectorAll('.writing-sections .section-link')].find(
+      (item) => item.href === event.destination.url
+    )
+    if (!link || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    link.dataset.opening = ''
+    const clear = () => delete link.dataset.opening
+    event.signal.addEventListener('abort', clear, { once: true })
+    window.addEventListener('pagehide', clear, { once: true, signal: event.signal })
+  })
+</script>
 
 <style>
   .writing-sections {
@@ -184,7 +199,7 @@ const essays = await getEssays(locale)
     font-size: 0.875rem;
     word-spacing: 0.13em;
   }
-  .section-link:is(:focus-visible, :active) {
+  .section-link:is(:focus-visible, :active, [data-opening]) {
     --spread-progress: 1;
   }
   @media (max-width: 560px) {

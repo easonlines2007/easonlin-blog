@@ -34,11 +34,15 @@
 }
 .journal-entry h2 {
   margin: 0 0 16px;
-  border-bottom: 1px solid var(--line);
   font-size: 26px;
   font-weight: 400;
   line-height: 1.6;
-  transition: border-color 180ms ease;
+}
+.journal-rule {
+  display: block;
+  height: 1px;
+  background: var(--line);
+  transition: background-color 180ms ease;
 }
 .journal-entry h2 a {
   display: block;
@@ -46,8 +50,8 @@
   text-decoration: none;
   transition: color 180ms;
 }
-.journal-entry h2:has(a:is(:hover, :focus-visible)) {
-  border-bottom-color: var(--accent);
+.journal-entry h2 a:is(:hover, :focus-visible) + .journal-rule {
+  background: var(--accent);
 }
 .journal-entry h2 a:hover,
 .journal-entry h2 a:focus-visible {
@@ -110,9 +114,18 @@
   margin-top: 54px;
 }
 .literary-article .article-header {
+  position: relative;
   margin-bottom: 54px;
   padding-bottom: 32px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid transparent;
+}
+.literary-article .article-rule,
+html[data-essay-sweep] .literary-article .article-header::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--line);
 }
 .literary-article .article-header h1 {
   margin: 0 0 24px;
@@ -172,6 +185,50 @@
 .literary-short .essay-prose img {
   margin-top: 60px;
 }
+
+/* Leave the shared title and its ancestors still. The rule and first lines
+   follow its arrival, with a fixed upper bound on the delay for long essays. */
+@media (prefers-reduced-motion: no-preference) {
+  .back-link:has(+ .essay-article) {
+    animation: writing-appear 260ms ease-out 120ms backwards;
+  }
+  .literary-article .article-date {
+    animation: essay-arrive 340ms ease-out 210ms backwards;
+  }
+  .literary-article .article-rule {
+    transform-origin: left center;
+    animation: essay-rule 460ms cubic-bezier(0.22, 0.7, 0.25, 1) 245ms backwards;
+  }
+  .literary-article .essay-prose > * {
+    animation: essay-arrive 410ms cubic-bezier(0.22, 0.7, 0.25, 1) 380ms backwards;
+  }
+  .literary-article .essay-prose > :first-child {
+    animation-delay: 245ms;
+  }
+  .literary-article .essay-prose > :nth-child(2) {
+    animation-delay: 290ms;
+  }
+  .literary-article .essay-prose > :nth-child(3) {
+    animation-delay: 335ms;
+  }
+  .essay-margins,
+  .essay-content > :is(.literary-endmark, .article-bottom, .module-navigation) {
+    animation: writing-appear 380ms ease-out 310ms backwards;
+  }
+}
+@keyframes essay-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@keyframes essay-rule {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
 @media (max-width: 1000px) {
   .journal-contents {
     column-gap: 40px;
@@ -213,4 +270,176 @@
   .literary-article .module-navigation strong {
     font-size: 16px;
   }
+}
+
+/* The upper rule and the title travel together. The original list rule
+   becomes the lower edge, widening on the same horizontal timeline. */
+html[data-essay-sweep] {
+  --rule-align: var(--title-duration) var(--title-ease) both;
+  --rule-sweep: 740ms cubic-bezier(0.5, 0.02, 0.35, 1) 60ms both;
+}
+/* When the list has scrolled past the final heading, both lines need to
+   move down. Give the lower one a head start so the edges never cross. */
+html[data-essay-sweep='above'] {
+  --rule-sweep: 700ms cubic-bezier(0.4, 0.16, 0.3, 1) both;
+}
+html[data-essay-sweep='tight'] {
+  --rule-sweep: var(--rule-align);
+}
+html[data-essay-sweep] .literary-article .article-date {
+  animation-delay: 350ms;
+}
+html[data-essay-sweep] .literary-article .article-rule {
+  visibility: hidden;
+}
+html[data-essay-sweep] .literary-article .article-header::before {
+  transform-origin: left center;
+  animation: essay-lift-rule var(--rule-align);
+}
+@keyframes essay-lift-rule {
+  from {
+    transform: translate(
+        calc(var(--rule-x) - var(--rule-left)),
+        calc(var(--rule-y) - var(--rule-top))
+      )
+      scaleX(var(--rule-scale));
+    background: var(--accent);
+  }
+  to {
+    transform: translate(0, 0) scaleX(1);
+  }
+}
+html[data-essay-sweep]::view-transition-group(essay-rule) {
+  z-index: 3;
+  width: var(--rule-width);
+  height: 1px;
+  transform-origin: left center;
+  background: var(--accent);
+  animation:
+    essay-widen-rule var(--rule-align),
+    essay-sweep-rule var(--rule-sweep),
+    newspaper-title-out 240ms ease-in 560ms both;
+}
+html[data-essay-sweep]::view-transition-old(essay-rule) {
+  width: 100%;
+  height: 100%;
+  animation: newspaper-title-out 120ms ease-out both;
+}
+@keyframes essay-widen-rule {
+  from {
+    transform: translateX(var(--rule-x)) scaleX(var(--rule-scale));
+  }
+  to {
+    transform: translateX(var(--rule-left)) scaleX(1);
+  }
+}
+@keyframes essay-sweep-rule {
+  from {
+    translate: 0 var(--rule-y);
+  }
+  to {
+    translate: 0 var(--rule-end);
+  }
+}
+
+/* Each edge clips only vertically. Use the same coordinates and easing as
+   its rule, so even a title near the bottom opens from the clicked baseline. */
+html[data-essay-sweep] .essay-content {
+  animation: essay-open-below var(--rule-sweep);
+}
+html[data-essay-sweep] .essay-prose {
+  animation: essay-open-above var(--rule-align);
+}
+html[data-essay-sweep] .literary-article .essay-prose > * {
+  animation: essay-arrive 175ms ease-in-out 220ms backwards;
+}
+@keyframes essay-open-below {
+  from {
+    clip-path: inset(0 -100% calc(100% + var(--rule-content) - var(--rule-y)));
+  }
+  to {
+    clip-path: inset(0 -100% calc(100% + var(--rule-content) - var(--rule-end)));
+  }
+}
+@keyframes essay-open-above {
+  from {
+    clip-path: inset(calc(var(--rule-y) - var(--rule-content)) -100% 0);
+  }
+  to {
+    clip-path: inset(calc(var(--rule-top) - var(--rule-content)) -100% 0);
+  }
+}
+
+/* On return, isolate the article rule and text from the fading page.
+   The destination list rule supplies the second moving edge. */
+html[data-essay-leaving] .article-rule {
+  view-transition-name: essay-head;
+}
+html[data-essay-leaving] .essay-content {
+  view-transition-name: essay-body;
+}
+html[data-essay-closing] {
+  --return-title: var(--title-duration) var(--title-ease) 160ms reverse both;
+  --return-sweep: 600ms cubic-bezier(0.45, 0, 0.42, 1) reverse both;
+}
+html[data-essay-closing]::view-transition-group(newspaper-essay-title) {
+  animation-delay: 160ms;
+}
+html[data-essay-closing] .essay-journal > :not(.journal-contents),
+html[data-essay-closing] .journal-entry:not([data-returning]),
+html[data-essay-closing] [data-returning] .journal-entry-inner > :not(h2) {
+  animation: newspaper-title-in 210ms ease-out 390ms both;
+}
+/* Opacity on the selected row would also hide the live title snapshot. */
+html[data-essay-closing] [data-returning] .journal-entry-inner > time {
+  animation-delay: 495ms;
+  animation-duration: 105ms;
+}
+html[data-essay-closing] [data-returning] {
+  animation: essay-divider-in 210ms ease-out 390ms both;
+}
+@keyframes essay-divider-in {
+  from {
+    border-bottom-color: transparent;
+  }
+}
+html[data-essay-closing]::view-transition-group(essay-head),
+html[data-essay-closing]::view-transition-group(essay-trail) {
+  z-index: 3;
+  width: var(--rule-width);
+  height: 1px;
+  transform-origin: left center;
+  background: var(--accent);
+  animation:
+    essay-widen-rule var(--return-title),
+    essay-sweep-rule var(--return-sweep),
+    newspaper-title-in 160ms ease-out both;
+}
+html[data-essay-closing]::view-transition-group(essay-head) {
+  animation:
+    essay-widen-rule var(--return-title),
+    essay-return-head var(--return-title);
+}
+@keyframes essay-return-head {
+  from {
+    translate: 0 var(--rule-y);
+  }
+  to {
+    translate: 0 var(--rule-top);
+    background: var(--line);
+  }
+}
+html[data-essay-closing]::view-transition-old(essay-head),
+html[data-essay-closing]::view-transition-new(essay-trail) {
+  animation: none;
+  opacity: 0;
+}
+html[data-essay-closing]::view-transition-group(essay-body) {
+  animation: essay-open-above var(--return-title);
+}
+html[data-essay-closing]::view-transition-old(essay-body) {
+  animation:
+    essay-open-below var(--return-sweep),
+    newspaper-title-out 165ms ease-in 235ms both;
+  mix-blend-mode: normal;
 }
