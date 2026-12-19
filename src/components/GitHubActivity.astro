@@ -115,6 +115,7 @@ const labels = months.filter(
 <script>
   document.querySelectorAll<HTMLElement>('[data-activity]').forEach((card) => {
     const scroll = card.querySelector<HTMLElement>('.activity-scroll')!
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
     const grid = card.querySelector<HTMLElement>('.activity-days')!
     const cells = Array.from(card.querySelectorAll<HTMLButtonElement>('.activity-cell'))
     const tooltip = card.querySelector<HTMLElement>('.activity-tooltip')!
@@ -152,6 +153,7 @@ const labels = months.filter(
       const cellRect = cells[0].getBoundingClientRect()
       const styles = getComputedStyle(grid)
       return {
+        viewport: scroll.getBoundingClientRect(),
         left: gridRect.left,
         top: gridRect.top,
         stepX: cellRect.width + parseFloat(styles.columnGap),
@@ -196,10 +198,22 @@ const labels = months.filter(
       const row = Number(cell.dataset.row)
       const pointerX = x ?? bounds.left + column * bounds.stepX + bounds.cellWidth / 2
       const pointerY = y ?? bounds.top + row * bounds.stepY + bounds.cellHeight / 2
+      // A focused day can scroll out of the horizontal viewport while
+      // keyboard focus remains on it. Don't pin its tooltip to an unrelated day.
+      if (
+        x === undefined &&
+        (pointerX < bounds.viewport.left ||
+          pointerX > bounds.viewport.right ||
+          pointerY < 0 ||
+          pointerY > innerHeight)
+      ) {
+        clear()
+        return
+      }
       const centerX = (pointerX - bounds.left - bounds.cellWidth / 2) / bounds.stepX
       const centerY = (pointerY - bounds.top - bounds.cellHeight / 2) / bounds.stepY
       const nextLifted = new Set<HTMLButtonElement>()
-      for (const neighbor of neighborhoods.get(cell)!) {
+      for (const neighbor of reducedMotion.matches ? [] : neighborhoods.get(cell)!) {
         const distance = Math.hypot(neighbor.column - centerX, neighbor.row - centerY)
         if (distance >= 2) continue
         const t = 1 - distance / 2
@@ -220,6 +234,7 @@ const labels = months.filter(
         detail.textContent = cell.dataset.detail!
         date.textContent = cell.dataset.date!
         date.dateTime = cell.dataset.date!
+        tooltip.setAttribute('aria-hidden', 'false')
       }
       const left = Math.max(
         8,
@@ -231,7 +246,6 @@ const labels = months.filter(
       const above = pointerY - bounds.cardTop - bounds.tooltipHeight - 22
       const top = pointerY - bounds.tooltipHeight - 22 < 8 ? pointerY - bounds.cardTop + 22 : above
       tooltip.style.transform = `translate3d(${left}px, ${top}px, 0)`
-      tooltip.setAttribute('aria-hidden', 'false')
     }
 
     function show(target: Target) {
@@ -298,14 +312,15 @@ const labels = months.filter(
       if (!(event.target instanceof Node) || !grid.contains(event.target)) clear()
     })
     function onScroll() {
+      if (!pending) return
       const focused = document.activeElement
-      clear()
-      if (
-        focused instanceof HTMLButtonElement &&
-        grid.contains(focused) &&
-        focused.matches(':focus-visible')
-      ) {
-        show({ cell: focused })
+      if (focused === pending.cell && focused.matches(':focus-visible')) {
+        // Refresh coordinates in the next frame without hiding and reopening
+        // the same tooltip on every scroll event.
+        geometry = null
+        show({ cell: pending.cell })
+      } else {
+        clear()
       }
     }
     scroll.addEventListener('scroll', onScroll, { passive: true })

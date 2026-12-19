@@ -352,19 +352,40 @@ const active = (href: string) => pathname === href || pathname.startsWith(`${hre
     const complete = (event as CustomEvent<() => void>).detail
     void Promise.resolve(setDisclosure(item, false)).then(complete)
   })
-  let previousY = window.scrollY
+  function dismiss(item: HTMLDetailsElement) {
+    if (!item.open && !motions.has(item)) return
+    finishDisclosure(item, false)
+    const summary = item.querySelector('summary')
+    if (summary?.dataset.labelOpen) summary.setAttribute('aria-label', summary.dataset.labelOpen)
+  }
+  // Don't restore a floating panel on history traversal or after a breakpoint change.
+  window.addEventListener('pagehide', () => disclosures.forEach(dismiss))
+  const mobileMenu = header.querySelector<HTMLDetailsElement>('.mobile-menu')!
+  matchMedia('(min-width: 861px)').addEventListener('change', (event) => {
+    if (event.matches) dismiss(mobileMenu)
+  })
+
+  let turnY = window.scrollY
   let scheduled = false
   function updateHeader() {
     const y = window.scrollY
     header.classList.toggle('is-scrolled', y > 24)
-    header.classList.toggle(
-      'is-hidden',
-      y > 350 &&
-        y > previousY &&
-        !disclosures.some((item) => item.open) &&
-        !header.contains(document.activeElement)
-    )
-    previousY = y
+    const hidden = header.classList.contains('is-hidden')
+    const pinned =
+      disclosures.some((item) => item.open) ||
+      (header.contains(document.activeElement) && document.activeElement?.matches(':focus-visible'))
+    // Accumulate slow scrolling while ignoring tiny direction reversals from
+    // scroll anchoring, fractional pixels and trackpad inertia.
+    if (y <= 350 || pinned) {
+      header.classList.remove('is-hidden')
+      turnY = y
+    } else {
+      turnY = hidden ? Math.max(turnY, y) : Math.min(turnY, y)
+      if (Math.abs(y - turnY) >= 6) {
+        header.classList.toggle('is-hidden', !hidden)
+        turnY = y
+      }
+    }
     scheduled = false
   }
   window.addEventListener(
@@ -381,6 +402,7 @@ const active = (href: string) => pathname === href || pathname.startsWith(`${hre
     item.addEventListener('toggle', () => {
       if (item.open) {
         header.classList.remove('is-hidden')
+        turnY = window.scrollY
         disclosures.forEach((other) => {
           if (other !== item) setDisclosure(other, false)
         })

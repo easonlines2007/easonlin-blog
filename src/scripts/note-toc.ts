@@ -56,7 +56,8 @@ if (layout && toggle && contents && title) {
     if (reading && anchor && before !== undefined) {
       const started = performance.now()
       const keepPosition = () => {
-        window.scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: 'instant' })
+        const shift = anchor.getBoundingClientRect().top - before
+        if (Math.abs(shift) >= 1) window.scrollBy({ top: shift, behavior: 'instant' })
         if (!reducedMotion.matches && performance.now() - started < 360) {
           anchorFrame = requestAnimationFrame(keepPosition)
         }

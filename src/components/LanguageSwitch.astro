@@ -105,16 +105,23 @@ const Tag = href ? 'a' : 'button'
 <script>
   const switcher = document.querySelector<HTMLAnchorElement>('a.language-switch')
   if (switcher) {
-    let switching = false
+    const current = switcher.dataset.language!
+    let pending: number | undefined
+    // History restoration can reuse this exact DOM and the click handler.
+    window.addEventListener('pagehide', () => {
+      if (pending === undefined) return
+      clearTimeout(pending)
+      pending = undefined
+      switcher.dataset.language = current
+      switcher.getAnimations({ subtree: true }).forEach((animation) => animation.cancel())
+    })
     switcher.addEventListener('click', (event) => {
       // Keep normal links usable with keyboards, modifier keys, and without JavaScript.
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         return
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
       event.preventDefault()
-      if (switching) return
-      switching = true
-      const current = switcher.dataset.language
+      if (pending !== undefined) return
       for (const [name, language] of [
         ['en', 'en'],
         ['zh', 'zh']
@@ -131,7 +138,7 @@ const Tag = href ? 'a' : 'button'
         )
       }
       switcher.dataset.language = switcher.dataset.languageTarget
-      window.setTimeout(() => window.location.assign(switcher.href), 260)
+      pending = window.setTimeout(() => window.location.assign(switcher.href), 260)
     })
   }
 </script>

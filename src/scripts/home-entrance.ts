@@ -39,7 +39,31 @@ export async function startHomeEntrance() {
     return
   }
 
-  for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'resize', 'pagehide']) {
+  window.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.pointerType === 'touch' && !root.dataset.homeRevealing) {
+        // Touch browsers hit-test the synthetic click again after the page is
+        // revealed. Consume only this tap, leaving native scrolling untouched.
+        const tap = new AbortController()
+        const end = () => tap.abort()
+        const options = { signal: tap.signal, passive: false }
+        window.addEventListener(
+          'touchend',
+          (touch) => {
+            if (touch.cancelable) touch.preventDefault()
+            end()
+          },
+          options
+        )
+        window.addEventListener('touchcancel', end, options)
+        window.addEventListener('pagehide', end, options)
+      }
+      finish()
+    },
+    { passive: true, signal: events.signal }
+  )
+  for (const event of ['wheel', 'touchstart', 'keydown', 'pagehide']) {
     window.addEventListener(event, finish, { passive: true, signal: events.signal })
   }
   motion.addEventListener('change', finish, { signal: events.signal })
@@ -77,6 +101,9 @@ export async function startHomeEntrance() {
     const nameHeight = name.offsetHeight * nameScale
     const groupTop = (window.innerHeight - avatarHeight - gap - nameHeight) / 2
     const centerX = window.innerWidth / 2
+    // Mobile browsers can fire an initial resize while the images decode.
+    // Only invalidate the geometry once it has actually been measured.
+    window.addEventListener('resize', finish, { signal: events.signal })
 
     function moveIntoPlace(element: HTMLElement, centerY: number, scale: number, rotation: number) {
       const box = element.getBoundingClientRect()

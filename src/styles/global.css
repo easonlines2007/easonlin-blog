@@ -338,6 +338,7 @@ img {
     visibility 220ms;
 }
 .reading-back {
+  pointer-events: none;
   display: inline-flex;
   align-items: center;
   justify-self: start;
@@ -354,11 +355,13 @@ img {
   color: var(--accent);
 }
 .site-header.is-scrolled .reading-back {
+  pointer-events: auto;
   opacity: 1;
   visibility: visible;
   transform: none;
 }
 .site-header.is-scrolled .has-reading-back > .brand {
+  pointer-events: none;
   opacity: 0;
   visibility: hidden;
   transform: translateX(-6px);
@@ -524,13 +527,13 @@ img {
   transition: opacity 300ms ease;
 }
 .site-header.is-scrolled:not(.is-hidden) + .header-backdrop,
-.site-header.is-scrolled:focus-within + .header-backdrop {
+.site-header.is-scrolled:has(:focus-visible) + .header-backdrop {
   opacity: 1;
 }
 .site-header.is-hidden {
   transform: translateY(calc(-100% - var(--header-top) - 20px));
 }
-.site-header:focus-within {
+.site-header:has(:focus-visible) {
   transform: none;
 }
 .header-disclosure {
@@ -663,6 +666,12 @@ summary::-webkit-details-marker {
   margin: 0 0 52px;
   position: relative;
   padding-bottom: 13px;
+}
+/* A tap to skip the drawing must not activate a still-invisible link. */
+[data-home-entrance='pending']:not([data-home-revealing])
+  .home-page
+  :is(.site-header, .site-footer, [data-intro-reveal]) {
+  visibility: hidden;
 }
 [data-home-entrance='pending']
   .home-page
@@ -1461,6 +1470,7 @@ summary::-webkit-details-marker {
   gap: 16px;
 }
 .back-to-top {
+  pointer-events: none;
   position: fixed;
   right: max(20px, calc((100vw - 1200px) / 2));
   bottom: 26px;
@@ -1478,6 +1488,7 @@ summary::-webkit-details-marker {
     visibility 180ms;
 }
 .back-to-top.visible {
+  pointer-events: auto;
   opacity: 1;
   visibility: visible;
   transform: none;
