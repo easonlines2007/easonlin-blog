@@ -49,13 +49,27 @@
   padding-bottom: 12px;
   text-decoration: none;
   transition: color 180ms;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
-.journal-entry h2 a:is(:hover, :focus-visible) + .journal-rule {
-  background: var(--accent);
+@media (hover: none) {
+  .journal-entry h2 a:hover {
+    color: inherit;
+  }
 }
-.journal-entry h2 a:hover,
+@media (hover: hover) {
+  .journal-entry h2 a:hover + .journal-rule {
+    background: var(--accent);
+  }
+  .journal-entry h2 a:hover {
+    color: var(--accent);
+  }
+}
 .journal-entry h2 a:focus-visible {
   color: var(--accent);
+}
+.journal-entry h2 a:focus-visible + .journal-rule {
+  background: var(--accent);
 }
 .journal-excerpt {
   font-family: var(--font-editorial);
@@ -200,7 +214,7 @@ html[data-essay-sweep] .literary-article .article-header::before {
     animation: essay-rule 460ms cubic-bezier(0.22, 0.7, 0.25, 1) 245ms backwards;
   }
   .literary-article .essay-prose > * {
-    animation: essay-arrive 410ms cubic-bezier(0.22, 0.7, 0.25, 1) 380ms backwards;
+    animation: essay-arrive 360ms cubic-bezier(0.22, 0.7, 0.25, 1) 350ms backwards;
   }
   .literary-article .essay-prose > :first-child {
     animation-delay: 245ms;
@@ -276,18 +290,18 @@ html[data-essay-sweep] .literary-article .article-header::before {
    becomes the lower edge, widening on the same horizontal timeline. */
 html[data-essay-sweep] {
   --rule-align: var(--title-duration) var(--title-ease) both;
-  --rule-sweep: 740ms cubic-bezier(0.5, 0.02, 0.35, 1) 60ms both;
+  --rule-sweep: 675ms cubic-bezier(0.47, 0.02, 0.35, 1) 45ms both;
 }
 /* When the list has scrolled past the final heading, both lines need to
    move down. Give the lower one a head start so the edges never cross. */
 html[data-essay-sweep='above'] {
-  --rule-sweep: 700ms cubic-bezier(0.4, 0.16, 0.3, 1) both;
+  --rule-sweep: 660ms cubic-bezier(0.4, 0.16, 0.3, 1) both;
 }
 html[data-essay-sweep='tight'] {
   --rule-sweep: var(--rule-align);
 }
 html[data-essay-sweep] .literary-article .article-date {
-  animation-delay: 350ms;
+  animation-delay: 315ms;
 }
 html[data-essay-sweep] .literary-article .article-rule {
   visibility: hidden;
@@ -303,7 +317,7 @@ html[data-essay-sweep] .literary-article .article-header::before {
         calc(var(--rule-y) - var(--rule-top))
       )
       scaleX(var(--rule-scale));
-    background: var(--accent);
+    background: var(--rule-ink, var(--line));
   }
   to {
     transform: translate(0, 0) scaleX(1);
@@ -314,16 +328,17 @@ html[data-essay-sweep]::view-transition-group(essay-rule) {
   width: var(--rule-width);
   height: 1px;
   transform-origin: left center;
-  background: var(--accent);
+  background: var(--rule-ink, var(--line));
   animation:
     essay-widen-rule var(--rule-align),
     essay-sweep-rule var(--rule-sweep),
-    newspaper-title-out 240ms ease-in 560ms both;
+    newspaper-title-out 215ms ease-in 505ms both;
 }
 html[data-essay-sweep]::view-transition-old(essay-rule) {
   width: 100%;
   height: 100%;
-  animation: newspaper-title-out 120ms ease-out both;
+  animation: none;
+  opacity: 0;
 }
 @keyframes essay-widen-rule {
   from {
@@ -351,7 +366,7 @@ html[data-essay-sweep] .essay-prose {
   animation: essay-open-above var(--rule-align);
 }
 html[data-essay-sweep] .literary-article .essay-prose > * {
-  animation: essay-arrive 175ms ease-in-out 220ms backwards;
+  animation: essay-arrive 175ms ease-in-out 192ms backwards;
 }
 @keyframes essay-open-below {
   from {
@@ -379,24 +394,24 @@ html[data-essay-leaving] .essay-content {
   view-transition-name: essay-body;
 }
 html[data-essay-closing] {
-  --return-title: var(--title-duration) var(--title-ease) 160ms reverse both;
-  --return-sweep: 600ms cubic-bezier(0.45, 0, 0.42, 1) reverse both;
+  --return-title: var(--title-duration) var(--title-ease) 140ms reverse both;
+  --return-sweep: 540ms cubic-bezier(0.45, 0, 0.42, 1) reverse both;
 }
 html[data-essay-closing]::view-transition-group(newspaper-essay-title) {
-  animation-delay: 160ms;
+  animation-delay: 140ms;
 }
 html[data-essay-closing] .essay-journal > :not(.journal-contents),
 html[data-essay-closing] .journal-entry:not([data-returning]),
 html[data-essay-closing] [data-returning] .journal-entry-inner > :not(h2) {
-  animation: newspaper-title-in 210ms ease-out 390ms both;
+  animation: newspaper-title-in 190ms ease-out 350ms both;
 }
 /* Opacity on the selected row would also hide the live title snapshot. */
 html[data-essay-closing] [data-returning] .journal-entry-inner > time {
-  animation-delay: 495ms;
+  animation-delay: 435ms;
   animation-duration: 105ms;
 }
 html[data-essay-closing] [data-returning] {
-  animation: essay-divider-in 210ms ease-out 390ms both;
+  animation: essay-divider-in 190ms ease-out 350ms both;
 }
 @keyframes essay-divider-in {
   from {
@@ -409,11 +424,11 @@ html[data-essay-closing]::view-transition-group(essay-trail) {
   width: var(--rule-width);
   height: 1px;
   transform-origin: left center;
-  background: var(--accent);
+  background: var(--line);
   animation:
     essay-widen-rule var(--return-title),
     essay-sweep-rule var(--return-sweep),
-    newspaper-title-in 160ms ease-out both;
+    newspaper-title-in 140ms ease-out both;
 }
 html[data-essay-closing]::view-transition-group(essay-head) {
   animation:
@@ -426,7 +441,6 @@ html[data-essay-closing]::view-transition-group(essay-head) {
   }
   to {
     translate: 0 var(--rule-top);
-    background: var(--line);
   }
 }
 html[data-essay-closing]::view-transition-old(essay-head),
@@ -440,6 +454,6 @@ html[data-essay-closing]::view-transition-group(essay-body) {
 html[data-essay-closing]::view-transition-old(essay-body) {
   animation:
     essay-open-below var(--return-sweep),
-    newspaper-title-out 165ms ease-in 235ms both;
+    newspaper-title-out 155ms ease-in 205ms both;
   mix-blend-mode: normal;
 }

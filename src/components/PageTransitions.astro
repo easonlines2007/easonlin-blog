@@ -30,6 +30,7 @@ import '../styles/page-transitions.css'
       sharedRule = undefined
       if (root.hasAttribute('data-essay-sweep')) {
         window.removeEventListener('scroll', finishSweep)
+        root.style.removeProperty('--rule-ink')
         delete root.dataset.essaySweep
         delete root.dataset.essayClosing
         ruleProperties.forEach((name) => root.style.removeProperty(`--rule-${name}`))
@@ -87,9 +88,11 @@ import '../styles/page-transitions.css'
     }
 
     function measureSpread() {
+      // Narrow screens spread within the tapped column using CSS.
+      if (matchMedia('(max-width: 600px), (hover: none)').matches) return
       const main = document.querySelector('#main')
       // The captured transforms include any unfinished hover. Measure once so
-      // both characters clear the page at the same time, even on a narrow phone.
+      // both characters clear the page at the same time.
       const positions = ['first', 'last'].map((name) => {
         const style = getComputedStyle(root, `::view-transition-group(writing-${name})`)
         if (style.transform === 'none') return NaN
@@ -151,6 +154,16 @@ import '../styles/page-transitions.css'
         end: innerHeight + 1,
         content: body.y
       }
+      // Continue the actual hover color, including a click mid-transition.
+      if (!closing) {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem('essay-row') || 'null')
+          if (saved?.path === location.pathname.replace(/\/$/, '') && saved.ink)
+            root.style.setProperty('--rule-ink', saved.ink)
+        } catch {
+          /* The neutral rule also works without storage. */
+        }
+      }
       const { y } = list
       if (closing) {
         root.dataset.essayClosing = ''
@@ -168,7 +181,8 @@ import '../styles/page-transitions.css'
     }
 
     function prepareContent(activation, view) {
-      const otherUrl = view === 'outgoing' ? activation?.entry?.url : activation?.from?.url
+      const otherUrl =
+        view === 'outgoing' ? activation?.entry?.url : (activation?.from?.url ?? document.referrer)
       if (!otherUrl) return
       const pathname = (url) => new URL(url, location.href).pathname.replace(/\/$/, '')
       const otherPath = pathname(otherUrl)
@@ -207,6 +221,8 @@ import '../styles/page-transitions.css'
               key,
               JSON.stringify({
                 path: otherPath,
+                ink: getComputedStyle(title.closest('h2').querySelector('.journal-rule'))
+                  .backgroundColor,
                 top: title.getBoundingClientRect().top,
                 width: list.clientWidth,
                 rows: [...list.children].map((item) => item.style.gridRowEnd)
@@ -227,7 +243,7 @@ import '../styles/page-transitions.css'
               ;[...list.children].forEach((item, i) => (item.style.gridRowEnd = saved.rows[i]))
               list.dataset.masonry = 'ready'
             }
-            if (matches || activation.navigationType !== 'traverse') {
+            if (matches || activation?.navigationType !== 'traverse') {
               const top = matches ? saved.top : innerHeight / 2
               scrollBy({
                 top: title.getBoundingClientRect().top - Math.min(top, innerHeight - 90),

@@ -21,7 +21,7 @@ html[data-newspaper-transition] .nav-character {
 /* The browser interpolates the selected title's bounds between both documents.
    Animate only its snapshots; the nested .lift-text keeps its existing hover. */
 html[data-newspaper-transition] {
-  --title-duration: 440ms;
+  --title-duration: 400ms;
   --title-ease: cubic-bezier(0.42, 0, 0.58, 1);
 }
 html[data-newspaper-transition]::view-transition-group(newspaper-essay-title) {
@@ -215,7 +215,7 @@ html[data-writing-transition]::view-transition-group(writing-last) {
 html[data-writing-transition]::view-transition-group(writing-first),
 html[data-writing-transition]::view-transition-group(writing-last) {
   z-index: 2;
-  animation: writing-spread 520ms cubic-bezier(0.3, 0.06, 0.21, 1) both;
+  animation: writing-spread 465ms cubic-bezier(0.3, 0.06, 0.21, 1) both;
 }
 html[data-writing-transition]::view-transition-old(writing-first),
 html[data-writing-transition]::view-transition-old(writing-last) {
@@ -248,10 +248,10 @@ html[data-writing-transition='open'] .essay-journal > :not(.journal-contents) {
   animation: writing-appear 300ms ease-out 125ms both;
 }
 html[data-writing-transition='open'] .journal-entry {
-  animation: writing-appear 340ms cubic-bezier(0.32, 0, 0.24, 1) 165ms both;
+  animation: writing-appear 310ms cubic-bezier(0.32, 0, 0.24, 1) 145ms both;
 }
 html[data-writing-transition='open'] .journal-photo {
-  animation: writing-appear 290ms ease-out 215ms both;
+  animation: writing-appear 265ms ease-out 190ms both;
 }
 @keyframes writing-appear {
   from {
@@ -282,6 +282,34 @@ html[data-writing-transition='close'] [data-spreading] .section-character {
     transform: translate(
       calc(var(--spread-direction) * min(68cqw, 21rem)),
       calc(var(--spread-direction) * 4rem)
+    );
+  }
+}
+
+/* Touch has no expanded hover pose. Keep each glyph in its own column
+   while it opens vertically, away from the upcoming section heading. */
+@media (max-width: 600px), (hover: none) {
+  html[data-writing-transition]::view-transition-group(writing-first) {
+    --travel-x: -12vw;
+    --travel-y: -20svh;
+  }
+  html[data-writing-transition]::view-transition-group(writing-last) {
+    --travel-x: 12vw;
+    --travel-y: 20svh;
+  }
+  html[data-writing-transition='open'] .essay-journal > :not(.journal-contents) {
+    animation-delay: 195ms;
+    animation-duration: 245ms;
+  }
+  html[data-writing-transition='close'] [data-spreading] .section-character {
+    animation-name: writing-fold-touch;
+  }
+}
+@keyframes writing-fold-touch {
+  from {
+    transform: translate(
+      calc(var(--spread-direction) * 12vw),
+      calc(var(--spread-direction) * 16svh)
     );
   }
 }

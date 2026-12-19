@@ -99,6 +99,8 @@ const essays = await getEssays(locale)
   }
   .section-link {
     container-type: inline-size;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
     display: flex;
     min-height: clamp(20rem, 45svh, 29rem);
     padding: 1rem 0.5rem;
@@ -199,7 +201,7 @@ const essays = await getEssays(locale)
     font-size: 0.875rem;
     word-spacing: 0.13em;
   }
-  .section-link:is(:focus-visible, :active, [data-opening]) {
+  .section-link:focus-visible {
     --spread-progress: 1;
   }
   @media (max-width: 560px) {
@@ -208,8 +210,15 @@ const essays = await getEssays(locale)
     }
   }
   @media (hover: hover) {
-    .section-link:hover {
+    .section-link:is(:hover, :active, [data-opening]) {
       --spread-progress: 1;
+    }
+  }
+  @media (hover: none) {
+    .section-link[data-opening] .section-character {
+      --spread-progress: 0.28;
+      --title-spread-x: 12vw;
+      --title-spread-y: 20svh;
     }
   }
   @media (prefers-reduced-motion: reduce) {
