@@ -40,7 +40,7 @@ import '../styles/page-transitions.css'
       delete root.dataset.writingTransition
       root.style.removeProperty('--writing-left')
       root.style.removeProperty('--writing-right')
-      sharedTitle?.closest('.journal-entry')?.removeAttribute('data-returning')
+      sharedTitle?.closest('.journal-entry, [data-writing-row]')?.removeAttribute('data-returning')
       sharedTitle?.style.removeProperty('view-transition-name')
       sharedTitle = undefined
       delete root.dataset.newspaperTransition
@@ -167,7 +167,9 @@ import '../styles/page-transitions.css'
       const { y } = list
       if (closing) {
         root.dataset.essayClosing = ''
-        sharedTitle.closest('.journal-entry').dataset.returning = ''
+        sharedTitle
+          .closest('.journal-entry, [data-writing-row]')
+          ?.setAttribute('data-returning', '')
       }
       ruleProperties = Object.keys(geometry)
       for (const [name, value] of Object.entries(geometry)) {
@@ -205,7 +207,8 @@ import '../styles/page-transitions.css'
       // Only the selected pair gets a snapshot; all other titles stay in main.
       const title = [...document.querySelectorAll('#main [data-essay-title]')].find((element) =>
         element.dataset.essayList
-          ? pathname(element.dataset.essayList) === otherPath
+          ? pathname(element.dataset.essayList) === otherPath ||
+            (element.dataset.essayHome && pathname(element.dataset.essayHome) === otherPath)
           : pathname(element.dataset.essayTitle) === otherPath
       )
       if (!title) return
@@ -214,6 +217,7 @@ import '../styles/page-transitions.css'
       if (!title.dataset.essayList) {
         const key = 'essay-row'
         const list = title.closest('.journal-contents')
+        sharedRule = title.closest('h2, [data-writing-row]')?.querySelector('.journal-rule')
         if (view === 'incoming') root.dataset.essayReturning = ''
         try {
           if (view === 'outgoing') {
@@ -221,19 +225,22 @@ import '../styles/page-transitions.css'
               key,
               JSON.stringify({
                 path: otherPath,
-                ink: getComputedStyle(title.closest('h2').querySelector('.journal-rule'))
-                  .backgroundColor,
+                source: pathname(location.href),
+                ink: sharedRule && getComputedStyle(sharedRule).backgroundColor,
                 top: title.getBoundingClientRect().top,
-                width: list.clientWidth,
-                rows: [...list.children].map((item) => item.style.gridRowEnd)
+                width: list?.clientWidth,
+                rows: list ? [...list.children].map((item) => item.style.gridRowEnd) : []
               })
             )
           } else {
             // The deferred masonry module may run after pagereveal. Seed its
             // last layout for the snapshot, then let ResizeObserver take over.
             const saved = JSON.parse(sessionStorage.getItem(key) || 'null')
-            const matches = saved?.path === pathname(title.dataset.essayTitle)
+            const matches =
+              saved?.path === pathname(title.dataset.essayTitle) &&
+              saved.source === pathname(location.href)
             if (
+              list &&
               matches &&
               saved.width === list.clientWidth &&
               saved.rows.length === list.children.length &&
@@ -243,7 +250,7 @@ import '../styles/page-transitions.css'
               ;[...list.children].forEach((item, i) => (item.style.gridRowEnd = saved.rows[i]))
               list.dataset.masonry = 'ready'
             }
-            if (matches || activation?.navigationType !== 'traverse') {
+            if (matches || (list && activation?.navigationType !== 'traverse')) {
               const top = matches ? saved.top : innerHeight / 2
               scrollBy({
                 top: title.getBoundingClientRect().top - Math.min(top, innerHeight - 90),
@@ -264,11 +271,8 @@ import '../styles/page-transitions.css'
       sharedTitle = title
       if (view === 'outgoing' && title.dataset.essayList) root.dataset.essayLeaving = ''
       title.style.viewTransitionName = 'newspaper-essay-title'
-      if (!title.dataset.essayList) {
-        sharedRule = title.closest('h2')?.querySelector('.journal-rule')
-        if (sharedRule)
-          sharedRule.style.viewTransitionName = view === 'outgoing' ? 'essay-rule' : 'essay-trail'
-      }
+      if (sharedRule)
+        sharedRule.style.viewTransitionName = view === 'outgoing' ? 'essay-rule' : 'essay-trail'
     }
 
     function prepare(transition, activation, view) {

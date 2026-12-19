@@ -3,27 +3,50 @@ import { localeFromPath, localizePath, useTranslations, noteCount } from '@/lib/
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { getNotes } from '@/lib/notes'
 import { getEssays } from '@/lib/essays'
-import { essayUrl, formatWritingDate, homeWritingSelection } from '@/lib/essay-utils'
-import { essayPresentation } from '@/lib/essay-presentation'
+import { essayUrl, homeWritingSelection } from '@/lib/essay-utils'
 import { directoryExcerpt } from '@/lib/essay-excerpts'
+import { essayPresentation } from '@/lib/essay-presentation'
 import { sectionTitles } from '@/lib/essay-sections'
-import '@/styles/essays.css'
 import { topicUrl } from '@/lib/note-utils'
 import { getTopics } from '@/lib/topics'
 import { projects } from '@/lib/projects'
 import HomeAvatar from '@/components/HomeAvatar.astro'
 import HomeEntrance from '@/components/HomeEntrance.astro'
-import HomeRow from '@/components/HomeRow.astro'
 import HomeMotto from '@/components/HomeMotto.astro'
+import TopicPin from '@/components/TopicPin.astro'
 import Wordmark from '@/components/Wordmark.astro'
+import Icon from '@/components/Icon.astro'
+import '@/styles/essays.css'
+import '@/styles/home-edition.css'
+
 const locale = localeFromPath(Astro.url.pathname)
+const zh = locale === 'zh'
 const t = useTranslations(locale)
+const en = useTranslations('en')
 const path = (href: string) => localizePath(href, locale)
-const notes = await getNotes(locale)
-const essays = await getEssays(locale)
-const { featured, others } = homeWritingSelection(essays)
-const featuredExcerpt = featured ? directoryExcerpt(featured.id, locale) : undefined
-const topics = getTopics(notes)
+const topics = getTopics(await getNotes(locale)).slice(0, 4)
+const { featured, others } = homeWritingSelection(await getEssays(locale))
+const pieces = (featured ? [featured, ...others] : others).map((essay) => {
+  const image = essayPresentation(essay).image
+  const cover = image?.src.startsWith('/essays/') ? `/essay-covers/${essay.id}.webp` : image?.src
+  return { ...essay, cover, href: path(essayUrl(essay.id)) }
+})
+const excerpt =
+  featured &&
+  (directoryExcerpt(featured.id, locale) ?? [
+    { text: essayPresentation(featured).excerpt, strong: false }
+  ])
+const sections = [
+  { title: '笔记', href: '/notes' },
+  { title: '随笔', href: '/blog' },
+  { title: '项目', href: '/projects' },
+  { title: '关于', href: '/about' }
+]
+const summaries: Record<string, string> = {
+  'catalan-dictionary': '随身查阅加泰语、中文与西班牙语的三语词典。',
+  'easonlin-blog': '用 Astro 搭建的这间小屋，收藏笔记与随笔。',
+  Meowords: '听例句、练拼写，按记忆间隔复习加泰语单词。'
+}
 ---
 
 <BaseLayout title={t('首页')} home>
@@ -35,105 +58,158 @@ const topics = getTopics(notes)
     </h1>
     <HomeMotto />
   </section>
-  <div class="home-sections">
-    <section class="home-section entry-surface" data-intro-reveal>
-      <h2>
-        <a class="home-section-link entry-link" href={path('/about')}>
-          <span class="section-index" aria-hidden="true">
-            01
-          </span>
-          <span class="lift-text">{t('关于')}</span>
-        </a>
-      </h2>
-      <div class="section-body">
-        <ul class="home-row-list">
-          <HomeRow title={t('“史努比的红狗屋”')} href={path('/about')} />
-        </ul>
-      </div>
-    </section>
-    <section class="home-section entry-surface" data-intro-reveal>
-      <h2>
-        <a class="home-section-link entry-link" href={path('/notes')}>
-          <span class="section-index" aria-hidden="true">
-            02
-          </span>
-          <span class="lift-text">{t('笔记')}</span>
-        </a>
-      </h2>
-      <div class="section-body">
-        <ul class="home-row-list">
-          {topics.slice(0, 4).map(([topic, count]) => (
-            <HomeRow
-              title={topic}
-              meta={noteCount(count, locale)}
-              href={path(topicUrl(topic))}
-              pinTopic={topic}
-            />
-          ))}
-        </ul>
-      </div>
-    </section>
-    <section class="home-section entry-surface" data-intro-reveal>
-      <h2>
-        <a class="home-section-link entry-link" href={path('/blog')}>
-          <span class="section-index" aria-hidden="true">
-            03
-          </span>
-          <span class="lift-text">{t('随笔')}</span>
-        </a>
-      </h2>
-      <div class="section-body">
-        <ul class="home-row-list">
-          {featured && (
-            <li class="home-essay-feature">
-              <a href={path(essayUrl(featured.id))}>
-                <p class="home-essay-excerpt">
-                  {featuredExcerpt
-                    ? featuredExcerpt.map((part) =>
-                        part.strong ? <strong>{part.text}</strong> : part.text
-                      )
-                    : essayPresentation(featured).excerpt}
-                </p>
-                <span class="home-essay-attribution">
-                  {featured.data.title}
-                  <span aria-hidden="true"> · </span>
-                  <time datetime={featured.data.written}>
-                    {formatWritingDate(featured.data.written, locale)}
-                  </time>
-                  <span aria-hidden="true"> ↗</span>
-                </span>
-              </a>
-            </li>
-          )}
-          {others.map((essay) => (
-            <HomeRow
-              label={t(sectionTitles[essay.data.section])}
-              title={essay.data.title}
-              href={path(essayUrl(essay.id))}
-            />
-          ))}
-        </ul>
-      </div>
-    </section>
-    <section class="home-section entry-surface" data-intro-reveal>
-      <h2>
-        <a class="home-section-link entry-link" href={path('/projects')}>
-          <span class="section-index" aria-hidden="true">
-            04
-          </span>
-          <span class="lift-text">{t('项目')}</span>
-        </a>
-      </h2>
-      <div class="section-body">
-        <ul class="home-row-list">
-          {projects
-            .filter((project) => !project.fork)
-            .slice(0, 3)
-            .map((project) => (
-              <HomeRow label="GitHub" title={project.name} href={project.url} external />
+  <div class="edition">
+    {sections.map(({ title, href }, i) => (
+      <section class="edition-section" data-intro-reveal>
+        <h2>
+          <a class="edition-title" href={path(href)}>
+            <span class="edition-number" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span>{t(title)}</span>
+            {zh && <i lang="en">{en(title)}</i>}
+          </a>
+        </h2>
+        {href === '/notes' && (
+          <ul class="course-index">
+            {topics.map(([topic, count]) => (
+              <li>
+                <a href={path(topicUrl(topic))}>
+                  <span>
+                    {topic}
+                    <TopicPin topic={topic} />
+                  </span>
+                  <span class="leader" aria-hidden="true"></span>
+                  <small>{noteCount(count, locale)}</small>
+                  <Icon name="next" />
+                </a>
+              </li>
             ))}
-        </ul>
-      </div>
-    </section>
+          </ul>
+        )}
+        {href === '/blog' && (
+          <div class="edition-writing" data-writing-preview>
+            {featured && (
+              <figure class="writing-quote">
+                <blockquote>
+                  {excerpt?.map((part) => (part.strong ? <strong>{part.text}</strong> : part.text))}
+                </blockquote>
+                <figcaption>— {zh ? `《${featured.data.title}》` : featured.data.title}</figcaption>
+              </figure>
+            )}
+            <div class="writing-list">
+              <div class="print-stack" aria-hidden="true">
+                {pieces.map(
+                  (piece) =>
+                    piece.cover && (
+                      <img
+                        class="edition-print"
+                        src={piece.cover}
+                        alt=""
+                        data-cover={piece.href}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )
+                )}
+              </div>
+              <ul class="piece-index">
+                {pieces.map((piece) => (
+                  <li data-writing-row>
+                    <a href={piece.href} data-astro-prefetch>
+                      <span class="essay-transition-title" data-essay-title={piece.href}>
+                        {piece.data.title}
+                      </span>
+                      <span class="leader journal-rule" aria-hidden="true"></span>
+                      <small>{t(sectionTitles[piece.data.section])}</small>
+                      <Icon name="next" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+        {href === '/projects' && (
+          <ul class="work-index">
+            {projects
+              .filter((p) => !p.fork)
+              .slice(0, 3)
+              .map((p) => (
+                <li>
+                  <a href={p.url} target="_blank" rel="noopener noreferrer">
+                    <span>{p.name}</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <Icon name="next" />
+                    <small>{(zh && summaries[p.name]) || p.description}</small>
+                  </a>
+                </li>
+              ))}
+          </ul>
+        )}
+        {href === '/about' && (
+          <a class="edition-about" href={path(href)}>
+            <span>{t('“史努比的红狗屋”')}</span>
+            <span class="leader" aria-hidden="true"></span>
+            <Icon name="next" />
+          </a>
+        )}
+      </section>
+    ))}
   </div>
 </BaseLayout>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-writing-preview]')
+  if (gallery) {
+    const prints = [...gallery.querySelectorAll<HTMLImageElement>('[data-cover]')]
+    const links = [...gallery.querySelectorAll<HTMLAnchorElement>('.piece-index a')]
+    const hover = matchMedia('(hover: hover) and (pointer: fine)')
+    let pointed: HTMLAnchorElement | undefined
+    function syncPrint() {
+      const current = pointed ?? links.find((link) => link.matches(':focus-visible'))
+      const photo = prints.find((print) => print.dataset.cover === current?.getAttribute('href'))
+      for (const print of prints) print.toggleAttribute('data-front', print === photo)
+    }
+    for (const link of links) {
+      link.addEventListener('pointerenter', (event) => {
+        if (!hover.matches || event.pointerType === 'touch') return
+        pointed = link
+        syncPrint()
+      })
+      link.addEventListener('pointerleave', () => {
+        if (pointed === link) {
+          pointed = undefined
+          syncPrint()
+        }
+      })
+      link.addEventListener('focus', () => {
+        if (!link.matches(':focus-visible')) return
+        pointed = undefined
+        syncPrint()
+      })
+      link.addEventListener('blur', () => requestAnimationFrame(syncPrint))
+    }
+    window.addEventListener('pageshow', () => {
+      pointed = undefined
+      syncPrint()
+    })
+  }
+
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reveal = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          entry.target.setAttribute('data-visible', '')
+          reveal.unobserve(entry.target)
+        }
+      },
+      { rootMargin: '0px 0px 16px' }
+    )
+    for (const heading of document.querySelectorAll('.edition-title')) {
+      if (heading.getBoundingClientRect().top < innerHeight) continue
+      reveal.observe(heading)
+    }
+  }
+</script>
