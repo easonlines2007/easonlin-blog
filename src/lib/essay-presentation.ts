@@ -2,6 +2,7 @@ import { fromMarkdown } from 'mdast-util-from-markdown'
 
 // Extract selected paragraphs from the source (or its aligned translation).
 const selections: Record<string, number> = {
+  'i-wish-i-were-a-pig': 6,
   'future-loss': 6,
   'ordinary-person': 5,
   'information-overload': 3,
