@@ -80,18 +80,10 @@
   overflow-wrap: break-word;
 }
 .journal-photo {
-  display: grid;
-  gap: 6px;
+  width: var(--journal-photo-width, 100%);
   margin: 26px auto 0;
 }
-.journal-photo > span {
-  display: grid;
-  gap: 6px;
-  margin-inline: auto;
-  width: 100%;
-}
 .journal-photo img {
-  min-width: 0;
   display: block;
   width: 100%;
   height: auto;

@@ -5,8 +5,7 @@ import PageHeader from '@/components/PageHeader.astro'
 import { getEssays } from '@/lib/essays'
 import { sectionTitles, type WritingSection } from '@/lib/essay-sections'
 import { essayUrl, formatWritingDate } from '@/lib/essay-utils'
-import { imageDimensions } from '@/lib/rehype-lazy-images'
-import { essayPresentation, essayThumbnailId } from '@/lib/essay-presentation'
+import { essayPresentation } from '@/lib/essay-presentation'
 import { directoryExcerpt } from '@/lib/essay-excerpts'
 import '@/styles/essays.css'
 const locale = localeFromPath(Astro.url.pathname)
@@ -18,63 +17,90 @@ interface Props {
 const { section } = Astro.props
 const title = sectionTitles[section]
 const essays = (await getEssays(locale)).filter((essay) => essay.data.section === section)
-const pictureDescriptions: Record<string, { zh: string; en: string; displayWidth: string }> = {
+const pictureDescriptions: Record<
+  string,
+  { zh: string; en: string; width: number; height: number; displayWidth: string }
+> = {
   'old-wound': {
+    width: 1328,
+    height: 1536,
     displayWidth: '68%',
     zh: '拇指指甲前端的旧伤',
     en: 'The old bruise at the tip of my thumbnail'
   },
   'stray-thoughts': {
+    width: 1280,
+    height: 728,
     displayWidth: '100%',
     zh: '海边张开双臂的男生',
     en: 'A young man with his arms outstretched by the sea'
   },
   'future-loss': {
+    width: 1484,
+    height: 1060,
     displayWidth: '94%',
     zh: '木框中的人物素描',
     en: 'A figurative drawing in a wooden frame'
   },
   nineteen: {
+    width: 1122,
+    height: 1402,
     displayWidth: '68%',
     zh: '一枚银边金色硬币被举到镜头前',
     en: 'A gold-colored coin with a silver rim held close to the camera'
   },
   night: {
+    width: 2000,
+    height: 1172,
     displayWidth: '92%',
     zh: '深蓝背景前的小舟与人像',
     en: 'A small boat and figure against a deep blue background'
   },
   'ordinary-person': {
+    width: 2000,
+    height: 1500,
     displayWidth: '88%',
     zh: '晴空下的巴塞罗那屋顶',
     en: 'Barcelona rooftops under a clear sky'
   },
   'information-overload': {
+    width: 1080,
+    height: 1280,
     displayWidth: '68%',
     zh: '一个看手机的行人和街角的一只黄狗',
     en: 'A pedestrian looking at a phone and a yellow dog on a street corner'
   },
   fantasy: {
+    width: 4590,
+    height: 3442,
     displayWidth: '100%',
     zh: '《再见绘梨》的黑白漫画画面',
     en: 'Black-and-white panels from Goodbye, Eri'
   },
   'no-regrets': {
+    width: 912,
+    height: 1280,
     displayWidth: '68%',
     zh: '星空下，一个人仰头望着地球',
     en: 'A person looking up at Earth against a starry sky'
   },
   'time-to-leave': {
+    width: 1500,
+    height: 2000,
     displayWidth: '68%',
     zh: '空下来的宿舍与阳台门',
     en: 'An empty dormitory and its balcony door'
   },
   unfinished: {
+    width: 1895,
+    height: 1077,
     displayWidth: '100%',
     zh: '《黑神话：悟空》中的画面',
     en: 'A scene from Black Myth: Wukong'
   },
   'ability-and-desire': {
+    width: 1442,
+    height: 1958,
     displayWidth: '68%',
     zh: '石面上的人物倒影',
     en: 'A figure reflected in stone'
@@ -86,33 +112,8 @@ const pictureDescriptions: Record<string, { zh: string; en: string; displayWidth
   <div class="essay-journal">
     <PageHeader {title} englishTitle={useTranslations('en')(title)} back="/blog" backLabel="随笔" />
     <ol class="journal-contents" data-essay-masonry>
-      {essays.map(async (essay) => {
-        const { excerpt, image, gallery } = essayPresentation(essay)
-        const photos = await Promise.all(
-          gallery.map(async (photo) => {
-            const size = await imageDimensions(photo.src)
-            const thumbnail = essayThumbnailId(photo.src)
-            return {
-              ...size,
-              src: !thumbnail
-                ? photo.src
-                : gallery.length === 1
-                  ? `/essay-covers/${essay.id}.webp`
-                  : `/essay-covers/${thumbnail}.webp`,
-              alt:
-                photo === image
-                  ? (pictureDescriptions[essay.id]?.[locale] ?? photo.alt)
-                  : photo.alt,
-              ratio: size ? size.width / size.height : 1
-            }
-          })
-        )
-        const rows = []
-        for (let i = 0; i < photos.length;) {
-          const count = i === 0 && photos.length % 2 ? 1 : 2
-          rows.push(photos.slice(i, i + count))
-          i += count
-        }
+      {essays.map((essay) => {
+        const { excerpt, image } = essayPresentation(essay)
         const selectedExcerpt = directoryExcerpt(essay.id, locale)
         return (
           <li class="journal-entry" data-list-item>
@@ -137,27 +138,24 @@ const pictureDescriptions: Record<string, { zh: string; en: string; displayWidth
                     : excerpt}
                 </p>
               )}
-              {!!rows.length && (
-                <a
+              {image && (
+                <figure
                   class="journal-photo"
-                  href={path(essayUrl(essay.id))}
-                  aria-label={essay.data.title}
+                  style={`--journal-photo-width: ${pictureDescriptions[essay.id]?.displayWidth ?? '100%'}`}
                 >
-                  {rows.map((row) => (
-                    <span
-                      style={{
-                        gridTemplateColumns:
-                          row.length === 1 ? '1fr' : row.map(({ ratio }) => `${ratio}fr`).join(' '),
-                        width:
-                          row.length === 1 ? pictureDescriptions[essay.id]?.displayWidth : undefined
-                      }}
-                    >
-                      {row.map(({ src, alt, width, height }) => (
-                        <img {src} {alt} {width} {height} loading="lazy" decoding="async" />
-                      ))}
-                    </span>
-                  ))}
-                </a>
+                  <img
+                    src={
+                      image.src.startsWith('/essays/')
+                        ? `/essay-covers/${essay.id}.webp`
+                        : image.src
+                    }
+                    width={pictureDescriptions[essay.id]?.width}
+                    height={pictureDescriptions[essay.id]?.height}
+                    alt={pictureDescriptions[essay.id]?.[locale] ?? image.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
               )}
             </article>
           </li>
