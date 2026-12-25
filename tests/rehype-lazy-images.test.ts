@@ -51,3 +51,35 @@ test('lazy attachments reserve intrinsic dimensions while preserving author sizi
     await rm(directory, { recursive: true, force: true })
   }
 })
+
+test('essay photos pair across whitespace but never across a caption', async () => {
+  const photo = (width: number) => ({
+    type: 'element',
+    tagName: 'p',
+    children: [
+      { type: 'element', tagName: 'img', properties: { src: '/essays/a.webp', width, height: 100 } }
+    ]
+  })
+  const caption = { type: 'element', tagName: 'p', children: [{ type: 'text', value: 'Caption' }] }
+  const left = photo(75)
+  const right = photo(80)
+  const last = photo(125)
+  const root = {
+    type: 'root',
+    children: [left, { type: 'text', value: '\n' }, right, caption, last]
+  }
+  await rehypeLazyImages()(root)
+  assert.deepEqual(root.children, [
+    {
+      type: 'element',
+      tagName: 'div',
+      properties: {
+        className: ['essay-pair', 'portraits'],
+        style: '--columns: 0.75fr 0.8fr; --ratio: 1.55'
+      },
+      children: [left, right]
+    },
+    caption,
+    last
+  ])
+})

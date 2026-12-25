@@ -80,10 +80,18 @@
   overflow-wrap: break-word;
 }
 .journal-photo {
-  width: var(--journal-photo-width, 100%);
+  display: grid;
+  gap: 6px;
   margin: 26px auto 0;
 }
+.journal-photo > span {
+  display: grid;
+  gap: 6px;
+  margin-inline: auto;
+  width: 100%;
+}
 .journal-photo img {
+  min-width: 0;
   display: block;
   width: 100%;
   height: auto;
@@ -164,8 +172,36 @@ html[data-essay-sweep] .literary-article .article-header::before {
   margin-top: 0;
 }
 .literary-article .essay-prose img {
-  margin: 48px auto;
+  width: auto;
+  max-height: min(62svh, 34rem);
+  margin: clamp(24px, 5svh, 44px) auto;
   border-radius: 0;
+}
+.essay-prose .essay-pair {
+  display: grid;
+  grid-template-columns: var(--columns);
+  gap: clamp(8px, 1.5vw, 16px);
+  margin: 1.8em auto;
+  max-width: calc(var(--ratio) * min(62svh, 34rem));
+}
+.literary-article .essay-pair p {
+  min-width: 0;
+  margin: 0;
+}
+.literary-article .essay-pair img {
+  width: 100%;
+  margin: 0;
+  object-fit: contain;
+}
+@media (max-width: 600px) {
+  .essay-prose .essay-pair:not(.portraits) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .literary-article .essay-pair:not(.portraits) img {
+    width: auto;
+    margin-inline: auto;
+  }
 }
 .literary-article .essay-prose blockquote {
   margin-inline: 0;
@@ -196,7 +232,7 @@ html[data-essay-sweep] .literary-article .article-header::before {
 .literary-short .essay-prose {
   line-height: 2.65;
 }
-.literary-short .essay-prose img {
+.literary-short .essay-prose > p > img {
   margin-top: 60px;
 }
 

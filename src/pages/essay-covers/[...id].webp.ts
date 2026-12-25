@@ -17,7 +17,7 @@ export const getStaticPaths = (async () => {
 
   const thumbnails = new Map<string, string>()
   for (const essay of [...originals, ...translations]) {
-    for (const { src } of essayPresentation(essay).images) {
+    for (const { src } of essayPresentation(essay).gallery) {
       const id = essayThumbnailId(src)
       if (id) thumbnails.set(id, src)
     }

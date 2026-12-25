@@ -3,6 +3,7 @@ import sharp from 'sharp'
 
 interface Node {
   type: string
+  value?: string
   tagName?: string
   properties?: Record<string, unknown>
   children?: Node[]
@@ -11,8 +12,8 @@ interface Node {
 const publicDirectory = resolve('public')
 const dimensions = new Map<string, Promise<{ width: number; height: number } | undefined>>()
 
-function imageDimensions(src: string) {
-  if (!src.startsWith('/attachments/')) return
+export function imageDimensions(src: string) {
+  if (!src.startsWith('/attachments/') && !src.startsWith('/essays/')) return
   let path: string
   try {
     path = resolve(publicDirectory, `.${decodeURIComponent(src.split(/[?#]/)[0])}`)
@@ -37,6 +38,35 @@ function imageDimensions(src: string) {
   return result
 }
 
+// Only pair consecutive standalone photos. Text and captions always break a row.
+function essayRatio(node: Node) {
+  if (node.tagName !== 'p' || node.children?.length !== 1) return
+  const image = node.children[0]
+  const { src, width, height } = image.properties ?? {}
+  if (image.tagName !== 'img' || typeof src !== 'string' || !src.startsWith('/essays/')) return
+  if (typeof width === 'number' && typeof height === 'number') return width / height
+}
+
+function pairPhotos(nodes: Node[]) {
+  for (let i = 0; i < nodes.length; i++) {
+    const first = essayRatio(nodes[i])
+    if (!first) continue
+    let j = i + 1
+    while (nodes[j]?.type === 'text' && !nodes[j].value?.trim()) j++
+    const second = nodes[j] && essayRatio(nodes[j])
+    if (!second) continue
+    nodes.splice(i, j - i + 1, {
+      type: 'element',
+      tagName: 'div',
+      properties: {
+        className: first < 1 && second < 1 ? ['essay-pair', 'portraits'] : ['essay-pair'],
+        style: `--columns: ${first}fr ${second}fr; --ratio: ${first + second}`
+      },
+      children: [nodes[i], nodes[j]]
+    })
+  }
+}
+
 export default function rehypeLazyImages() {
   return async function visit(node: Node): Promise<void> {
     if (node.type === 'element' && node.tagName === 'img') {
@@ -48,6 +78,9 @@ export default function rehypeLazyImages() {
         if (size) Object.assign(node.properties, size)
       }
     }
-    if (node.children) await Promise.all(node.children.map(visit))
+    if (node.children) {
+      await Promise.all(node.children.map(visit))
+      if (node.type === 'root') pairPhotos(node.children)
+    }
   }
 }

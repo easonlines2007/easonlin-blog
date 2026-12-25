@@ -65,6 +65,7 @@ export function essayPresentation(entry: {
     excerpt,
     short,
     images: cover ? [cover] : images,
+    gallery: cover && !images.includes(cover) ? [cover, ...images] : images,
     image: cover ?? images.at(entry.id === 'stray-thoughts' ? 2 : 0)
   }
 }
